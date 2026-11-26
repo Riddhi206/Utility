@@ -379,7 +379,8 @@ body {
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
+  margin: 18px auto 0;
+  max-width: 1040px;
 }
 
 .category-chip {
@@ -636,6 +637,15 @@ body {
 .trade-painter { background: var(--rose-light); color: var(--rose); }
 .trade-tailor { background: var(--purple-light); color: var(--purple); }
 .trade-gardener { background: var(--success-light); color: var(--success); }
+.trade-appliance { background: #cffafe; color: #0891b2; }
+.trade-ro-tank { background: #e0f2fe; color: #0284c7; }
+.trade-movers { background: #e0e7ff; color: #4338ca; }
+.trade-inverter { background: #fef9c3; color: #ca8a04; }
+.trade-locksmith { background: #f1f5f9; color: #334155; }
+.trade-welder { background: #ffedd5; color: #c2410c; }
+.trade-pest { background: #ecfccb; color: #4d7c0f; }
+.trade-carwash { background: #ede9fe; color: #6d28d9; }
+.trade-it { background: #dbeafe; color: #1d4ed8; }
 
 .pro-locality {
   font-size: 0.82rem;

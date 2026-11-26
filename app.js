@@ -1,11 +1,13 @@
 /**
  * Utility Web Application - Interactive Marketplace Core Engine
- * Manages Service Categories, Filtering, Sorting, Reviews, Direct & Broadcast Requests,
- * Provider Real-Time Notification Dispatch Simulation & LocalStorage Persistence.
+ * Indian Local Home & Everyday Utility Marketplace
+ * Featuring 15 Categories: Plumber, Electrician, Carpenter, Painter, Tailor, Gardener,
+ * AC & Appliance Repair, RO & Water Tank Care, Packers & Mini-Shift, Inverter & Solar,
+ * Locksmith & Key Maker, Welder & Fabricator, Pest Control, Car & Bike Detailing, IT & Wi-Fi.
  */
 
-// Initial Default Dataset of Registered Professionals
 const DEFAULT_PROFESSIONALS = [
+  // --- PLUMBERS ---
   {
     id: "pro-plumber-1",
     name: "Vikram Hydro Fix",
@@ -30,6 +32,30 @@ const DEFAULT_PROFESSIONALS = [
     ]
   },
   {
+    id: "pro-plumber-2",
+    name: "Ramesh Kumar Plumbing",
+    trade: "plumber",
+    tradeLabel: "Plumber",
+    avatarBg: "#0284c7",
+    initials: "RK",
+    rating: 4.6,
+    ratingCount: 84,
+    jobsCompleted: 175,
+    distanceKm: 2.4,
+    responseTime: "⚡ 20-30 min dispatch",
+    basePrice: "₹149 Base Visit",
+    priceAmount: 149,
+    locality: "Murugeshpalya",
+    verified: true,
+    experienceYears: 6,
+    specialties: ["Flush Tank Overhaul", "Geyser Connection", "Clogged Basin Clear", "Pressure Pump Check"],
+    reviews: [
+      { id: "rev-p2-1", author: "Vijay Sen", rating: 4, date: "1 week ago", text: "Good quick work replacing concealed flush valve.", serviceType: "Flush Valve Overhaul" }
+    ]
+  },
+
+  // --- ELECTRICIANS ---
+  {
     id: "pro-electrician-1",
     name: "Amit Sharma Electricals",
     trade: "electrician",
@@ -50,116 +76,6 @@ const DEFAULT_PROFESSIONALS = [
     reviews: [
       { id: "rev-e1-1", author: "Rahul Nair", rating: 5, date: "2 days ago", text: "Whole apartment tripping issue resolved. Found the grounded neutral in minutes.", serviceType: "Tripping MCB Repair" },
       { id: "rev-e1-2", author: "Pooja Hegde", rating: 4, date: "1 week ago", text: "Installed ceiling fan and chandelier. Very neat concealed wiring.", serviceType: "Chandelier & Fan Fitting" }
-    ]
-  },
-  {
-    id: "pro-carpenter-1",
-    name: "Gurpreet Wood Works",
-    trade: "carpenter",
-    tradeLabel: "Carpenter",
-    avatarBg: "#b45309",
-    initials: "GW",
-    rating: 4.9,
-    ratingCount: 96,
-    jobsCompleted: 265,
-    distanceKm: 1.8,
-    responseTime: "⚡ Within 30 mins",
-    basePrice: "₹199 Base Visit",
-    priceAmount: 199,
-    locality: "Domlur Stage 2",
-    verified: true,
-    experienceYears: 12,
-    specialties: ["Door Lock & Hinges", "Wardrobe Realignment", "Custom Shelves", "Furniture Restoration"],
-    reviews: [
-      { id: "rev-c1-1", author: "Ananya Desai", rating: 5, date: "4 days ago", text: "Replaced heavy godrej safety lock and aligned balking sliding wardrobe doors effortlessly.", serviceType: "Door Lock & Hinges" }
-    ]
-  },
-  {
-    id: "pro-tailor-1",
-    name: "Master Rajesh Alterations",
-    trade: "tailor",
-    tradeLabel: "Tailor",
-    avatarBg: "#7c3aed",
-    initials: "MR",
-    rating: 4.7,
-    ratingCount: 88,
-    jobsCompleted: 190,
-    distanceKm: 1.4,
-    responseTime: "⚡ Pick & Drop / Doorstep",
-    basePrice: "₹129 Doorstep Measuring",
-    priceAmount: 129,
-    locality: "HAL 2nd Stage",
-    verified: true,
-    experienceYears: 15,
-    specialties: ["Blouse & Dress Fitting", "Suit Resizing", "Curtain Hemming", "Zip & Lining Fix"],
-    reviews: [
-      { id: "rev-t1-1", author: "Meera Pillai", rating: 5, date: "5 days ago", text: "Took measurements right at my doorstep and returned altered designer kurtis within 24 hours. Perfect fitting!", serviceType: "Kurti Fitting" }
-    ]
-  },
-  {
-    id: "pro-painter-1",
-    name: "Arun Color Craft",
-    trade: "painter",
-    tradeLabel: "Painter",
-    avatarBg: "#e11d48",
-    initials: "AC",
-    rating: 4.8,
-    ratingCount: 115,
-    jobsCompleted: 310,
-    distanceKm: 2.3,
-    responseTime: "⚡ Same-Day Inspection",
-    basePrice: "₹149 Wall Assessment",
-    priceAmount: 149,
-    locality: "Tippasandra",
-    verified: true,
-    experienceYears: 8,
-    specialties: ["Damp Proofing", "Texture Accent Walls", "Single Room Repaint", "Touchup & Wood Polish"],
-    reviews: [
-      { id: "rev-pa1-1", author: "Gautam K.", rating: 5, date: "Last week", text: "Did single room repaint after tenant vacated. No splatters, finished in 4 hours with Asian Paints Royale.", serviceType: "Rental Touchup Paint" }
-    ]
-  },
-  {
-    id: "pro-gardener-1",
-    name: "Sunder Lal Greenthumb",
-    trade: "gardener",
-    tradeLabel: "Gardener",
-    avatarBg: "#16a34a",
-    initials: "SL",
-    rating: 4.9,
-    ratingCount: 130,
-    jobsCompleted: 340,
-    distanceKm: 1.5,
-    responseTime: "⚡ Within 25 mins",
-    basePrice: "₹199 Garden Audit / Prune",
-    priceAmount: 199,
-    locality: "Koramangala 1st Block",
-    verified: true,
-    experienceYears: 10,
-    specialties: ["Balcony Garden Setup", "Tree & Hedge Trimming", "Soil Manuring & Potting", "Pest Control Organic"],
-    reviews: [
-      { id: "rev-g1-1", author: "Ritu Nambiar", rating: 5, date: "3 days ago", text: "Transformed my neglected balcony into a lush haven. Brought premium compost and revived my dying bougainvillea.", serviceType: "Balcony Revamp" }
-    ]
-  },
-  {
-    id: "pro-plumber-2",
-    name: "Ramesh Kumar Plumbing",
-    trade: "plumber",
-    tradeLabel: "Plumber",
-    avatarBg: "#0284c7",
-    initials: "RK",
-    rating: 4.6,
-    ratingCount: 84,
-    jobsCompleted: 175,
-    distanceKm: 3.4,
-    responseTime: "⚡ 20-30 min dispatch",
-    basePrice: "₹149 Base Visit",
-    priceAmount: 149,
-    locality: "Murugeshpalya",
-    verified: true,
-    experienceYears: 6,
-    specialties: ["Flush Tank Overhaul", "Geyser Connection", "Clogged Basin Clear", "Pressure Pump Check"],
-    reviews: [
-      { id: "rev-p2-1", author: "Vijay Sen", rating: 4, date: "1 week ago", text: "Good quick work replacing concealed flush valve.", serviceType: "Flush Valve Overhaul" }
     ]
   },
   {
@@ -184,145 +100,463 @@ const DEFAULT_PROFESSIONALS = [
       { id: "rev-e2-1", author: "Akash Singhal", rating: 5, date: "Yesterday", text: "Deepa installed dedicated 16A line for EV charger. Tested earthing voltage thoroughly.", serviceType: "EV Charger Line" }
     ]
   },
+
+  // --- AC & APPLIANCE REPAIR ---
   {
-    id: "pro-carpenter-2",
-    name: "Farhan Furniture Fix",
+    id: "pro-appliance-1",
+    name: "CoolCare AC & Appliance Clinic",
+    trade: "appliance",
+    tradeLabel: "AC & Appliance",
+    avatarBg: "#0891b2",
+    initials: "CC",
+    rating: 4.9,
+    ratingCount: 195,
+    jobsCompleted: 610,
+    distanceKm: 1.1,
+    responseTime: "⚡ Within 20 mins",
+    basePrice: "₹199 Inspection & Diagnosis",
+    priceAmount: 199,
+    locality: "HAL 2nd Stage",
+    verified: true,
+    experienceYears: 12,
+    specialties: ["AC Jet Foam Wash", "Gas Leak & Refill", "Washing Machine Drum", "Refrigerator Cooling"],
+    reviews: [
+      { id: "rev-ap1-1", author: "Tanvi Mathur", rating: 5, date: "Yesterday", text: "AC was leaking ice water. Technician pressure-jet cleaned the indoor coil and unblocked drain line in 40 mins. Super chill now!", serviceType: "Split AC Jet Service" },
+      { id: "rev-ap1-2", author: "Vivek G.", rating: 5, date: "3 days ago", text: "Front-load IFB washing machine had heavy vibration. Replaced worn shock absorbers and leveled properly.", serviceType: "Washing Machine Fix" }
+    ]
+  },
+  {
+    id: "pro-appliance-2",
+    name: "Sri Balaji Multi-Brand Service",
+    trade: "appliance",
+    tradeLabel: "AC & Appliance",
+    avatarBg: "#0891b2",
+    initials: "SB",
+    rating: 4.7,
+    ratingCount: 124,
+    jobsCompleted: 350,
+    distanceKm: 2.6,
+    responseTime: "⚡ Within 35 mins",
+    basePrice: "₹199 Base Visit",
+    priceAmount: 199,
+    locality: "Thippasandra",
+    verified: true,
+    experienceYears: 8,
+    specialties: ["Microwave Magnetron", "Inverter AC PCB", "Top Load Gearbox", "Double Door Fridge"],
+    reviews: [
+      { id: "rev-ap2-1", author: "Mohan S.", rating: 5, date: "4 days ago", text: "LG double door fridge was not cooling in lower chamber. Replaced defrost sensor quickly.", serviceType: "Fridge Cooling Repair" }
+    ]
+  },
+
+  // --- WATER TANK & RO PURIFIER ---
+  {
+    id: "pro-ro-tank-1",
+    name: "AquaPure RO & Tank Sanitation",
+    trade: "ro-tank",
+    tradeLabel: "RO & Tank Care",
+    avatarBg: "#0284c7",
+    initials: "AP",
+    rating: 4.9,
+    ratingCount: 168,
+    jobsCompleted: 430,
+    distanceKm: 1.3,
+    responseTime: "⚡ 25 min dispatch",
+    basePrice: "₹199 Filter Audit & TDS Check",
+    priceAmount: 199,
+    locality: "Indiranagar 12th Main",
+    verified: true,
+    experienceYears: 9,
+    specialties: ["Kent/Aquaguard Membrane", "TDS Calibration", "Overhead Tank UV Sterilization", "Sump High-Pressure Jet"],
+    reviews: [
+      { id: "rev-ro1-1", author: "Sangeetha N.", rating: 5, date: "2 days ago", text: "Replaced RO carbon + sediment filters and checked TDS (brought it down from 480 to 85). Excellent hygienic work.", serviceType: "RO Annual Service" },
+      { id: "rev-ro1-2", author: "Pradeep Joshi", rating: 5, date: "1 week ago", text: "Deep cleaned our 1500L Sintex overhead tank with food-grade UV disinfectant. Water is crystal clear.", serviceType: "Overhead Tank Cleaning" }
+    ]
+  },
+  {
+    id: "pro-ro-tank-2",
+    name: "Crystal Sump & Tank Cleaners",
+    trade: "ro-tank",
+    tradeLabel: "RO & Tank Care",
+    avatarBg: "#0284c7",
+    initials: "CS",
+    rating: 4.8,
+    ratingCount: 92,
+    jobsCompleted: 240,
+    distanceKm: 3.1,
+    responseTime: "⚡ Within 45 mins",
+    basePrice: "₹249 Tank Inspection",
+    priceAmount: 249,
+    locality: "Domlur",
+    verified: true,
+    experienceYears: 7,
+    specialties: ["Sludge Vacuuming", "Anti-Bacterial Spray", "Booster Pump Servicing", "Sediment Cartridge"],
+    reviews: [
+      { id: "rev-ro2-1", author: "Kavita R.", rating: 5, date: "5 days ago", text: "Cleared 2 years of mud and silt from underground sump with industrial wet vacuum. Very punctual.", serviceType: "Sump Sludge Cleaning" }
+    ]
+  },
+
+  // --- PACKERS & MOVERS / MINI-SHIFT ---
+  {
+    id: "pro-movers-1",
+    name: "Chota Hathi Mini-Shift Express",
+    trade: "movers",
+    tradeLabel: "Packers & Mini-Shift",
+    avatarBg: "#4338ca",
+    initials: "CH",
+    rating: 4.9,
+    ratingCount: 220,
+    jobsCompleted: 580,
+    distanceKm: 1.0,
+    responseTime: "⚡ 15-20 min dispatch",
+    basePrice: "₹499 Local Mini-Shift Base",
+    priceAmount: 499,
+    locality: "Indiranagar BDA Complex",
+    verified: true,
+    experienceYears: 10,
+    specialties: ["Tata Ace / Chota Hathi", "Single Room / 1BHK Shifting", "Sofa & Bed Dismantle", "Loading & Unloading Helpers"],
+    reviews: [
+      { id: "rev-m1-1", author: "Anand Raghavan", rating: 5, date: "Yesterday", text: "Shifted my bachelor 1BHK furniture across 3 kms in under 90 minutes. 2 energetic helpers, bubble wrapped my TV carefully. 10/10!", serviceType: "1BHK Mini-Shift" },
+      { id: "rev-m1-2", author: "Divya Nair", rating: 5, date: "4 days ago", text: "Moved heavy double cot, mattress, and fridge. Transparent pricing without bargaining.", serviceType: "Furniture Quick Move" }
+    ]
+  },
+  {
+    id: "pro-movers-2",
+    name: "SwiftCity Tempo & Movers",
+    trade: "movers",
+    tradeLabel: "Packers & Mini-Shift",
+    avatarBg: "#4338ca",
+    initials: "SC",
+    rating: 4.7,
+    ratingCount: 140,
+    jobsCompleted: 390,
+    distanceKm: 3.5,
+    responseTime: "⚡ Within 30 mins",
+    basePrice: "₹549 Base Booking",
+    priceAmount: 549,
+    locality: "Old Airport Road",
+    verified: true,
+    experienceYears: 8,
+    specialties: ["Appliance Transport", "Drop at Storage", "Heavy Wardrobe Shift", "Packaging Corrugated Rolls"],
+    reviews: [
+      { id: "rev-m2-1", author: "Suresh P.", rating: 5, date: "1 week ago", text: "Helped move heavy gym equipment and dining table. Smooth loading.", serviceType: "Heavy Item Move" }
+    ]
+  },
+
+  // --- INVERTER & SOLAR ---
+  {
+    id: "pro-inverter-1",
+    name: "Luminous & Microtek Power Care",
+    trade: "inverter",
+    tradeLabel: "Inverter & Solar",
+    avatarBg: "#ca8a04",
+    initials: "LP",
+    rating: 4.8,
+    ratingCount: 135,
+    jobsCompleted: 320,
+    distanceKm: 1.6,
+    responseTime: "⚡ 25 min dispatch",
+    basePrice: "₹199 Battery Health & Backup Audit",
+    priceAmount: 199,
+    locality: "Ulsoor",
+    verified: true,
+    experienceYears: 11,
+    specialties: ["Battery Distilled Water Topup", "Terminal Corrosion Clean", "Inverter Card Repair", "Solar Panel Efficiency Wash"],
+    reviews: [
+      { id: "rev-inv1-1", author: "Rajeshwar Rao", rating: 5, date: "3 days ago", text: "Inverter kept beeping continuous overload. Replaced faulty relay and filled distilled water. Problem gone!", serviceType: "Inverter Beeping Fix" }
+    ]
+  },
+  {
+    id: "pro-inverter-2",
+    name: "SunVolt Rooftop & Backup Solutions",
+    trade: "inverter",
+    tradeLabel: "Inverter & Solar",
+    avatarBg: "#ca8a04",
+    initials: "SV",
+    rating: 4.9,
+    ratingCount: 88,
+    jobsCompleted: 190,
+    distanceKm: 4.0,
+    responseTime: "⚡ Within 40 mins",
+    basePrice: "₹249 System Checkup",
+    priceAmount: 249,
+    locality: "Koramangala 1st Block",
+    verified: true,
+    experienceYears: 9,
+    specialties: ["Solar Inverter Setup", "Lithium Battery Upgrade", "Automatic Changeover Switch", "Lightning Surge Arrestor"],
+    reviews: [
+      { id: "rev-inv2-1", author: "Abhishek M.", rating: 5, date: "6 days ago", text: "Cleaned rooftop solar panels and adjusted net-metering junction box. Output boosted by 18%.", serviceType: "Solar Panel Maintenance" }
+    ]
+  },
+
+  // --- LOCKSMITH & KEY MAKER ---
+  {
+    id: "pro-locksmith-1",
+    name: "Om Sai 24/7 Locksmith & Keys",
+    trade: "locksmith",
+    tradeLabel: "Locksmith & Keys",
+    avatarBg: "#475569",
+    initials: "OS",
+    rating: 4.9,
+    ratingCount: 185,
+    jobsCompleted: 490,
+    distanceKm: 0.8,
+    responseTime: "⚡ 10 min emergency dispatch",
+    basePrice: "₹149 Doorstep Unlock Base",
+    priceAmount: 149,
+    locality: "Indiranagar CMH Road",
+    verified: true,
+    experienceYears: 14,
+    specialties: ["Emergency Door Unlock (No Damage)", "Computer Laser Cut Keys", "Godrej / Yale Lock Install", "Bike & Car Key Duplicate"],
+    reviews: [
+      { id: "rev-lock1-1", author: "Priyanka Sen", rating: 5, date: "Yesterday", text: "Locked myself out of my apartment with stove on! Locksmith arrived on bike in 12 minutes and picked cylinder open non-destructively in 2 minutes. Lifesaver!", serviceType: "Emergency Door Unlock" },
+      { id: "rev-lock1-2", author: "Naveen K.", rating: 5, date: "4 days ago", text: "Made 2 precision computer dimple keys on portable cutting machine right in my hallway.", serviceType: "Duplicate Laser Key" }
+    ]
+  },
+  {
+    id: "pro-locksmith-2",
+    name: "Master Key & Smart Lock Tech",
+    trade: "locksmith",
+    tradeLabel: "Locksmith & Keys",
+    avatarBg: "#475569",
+    initials: "MK",
+    rating: 4.7,
+    ratingCount: 96,
+    jobsCompleted: 210,
+    distanceKm: 2.2,
+    responseTime: "⚡ Within 20 mins",
+    basePrice: "₹179 Base Visit",
+    priceAmount: 179,
+    locality: "HAL 3rd Stage",
+    verified: true,
+    experienceYears: 8,
+    specialties: ["Digital Fingerprint Lock Fitting", "Padlock Cut Off", "Cupboard Locker Keys", "Main Gate Deadbolt"],
+    reviews: [
+      { id: "rev-lock2-1", author: "Vikramaditya", rating: 5, date: "1 week ago", text: "Installed Yale smart keypad lock with clean mortise drill work.", serviceType: "Smart Lock Installation" }
+    ]
+  },
+
+  // --- WELDER & FABRICATOR ---
+  {
+    id: "pro-welder-1",
+    name: "Bismillah Welding & Safety Grills",
+    trade: "welder",
+    tradeLabel: "Welder & Fabricator",
+    avatarBg: "#ea580c",
+    initials: "BW",
+    rating: 4.8,
+    ratingCount: 110,
+    jobsCompleted: 280,
+    distanceKm: 1.5,
+    responseTime: "⚡ 30 min dispatch",
+    basePrice: "₹199 Base Welding Visit",
+    priceAmount: 199,
+    locality: "Old Tippasandra",
+    verified: true,
+    experienceYears: 13,
+    specialties: ["Balcony Child Safety Grill", "Broken Gate Hinge Arc Welding", "Window Shed Polycarbonate", "MS Iron Railing Repair"],
+    reviews: [
+      { id: "rev-weld1-1", author: "Ganesh Hegde", rating: 5, date: "2 days ago", text: "Main entrance iron gate broke off bottom pivot. Brought portable arc welder and reinforced with heavy gusset plate. Rock solid now.", serviceType: "Gate Pivot Arc Welding" }
+    ]
+  },
+  {
+    id: "pro-welder-2",
+    name: "National Metal & Grill Works",
+    trade: "welder",
+    tradeLabel: "Welder & Fabricator",
+    avatarBg: "#ea580c",
+    initials: "NM",
+    rating: 4.7,
+    ratingCount: 75,
+    jobsCompleted: 165,
+    distanceKm: 3.8,
+    responseTime: "⚡ Same-Day Slot",
+    basePrice: "₹199 Inspection & Quote",
+    priceAmount: 199,
+    locality: "Murugeshpalya",
+    verified: true,
+    experienceYears: 10,
+    specialties: ["Staircase SS Handrail", "Rooftop Clothesline Metal Frame", "Sliding Channel Realignment", "Rust Grinding & Primer"],
+    reviews: [
+      { id: "rev-weld2-1", author: "Shankar B.", rating: 5, date: "1 week ago", text: "Fixed rusted balcony flowerpot rack safely. Neat welding and red-oxide primer coat.", serviceType: "Balcony Rack Repair" }
+    ]
+  },
+
+  // --- PEST CONTROL ---
+  {
+    id: "pro-pest-1",
+    name: "HerbalSafe Pest Eradication",
+    trade: "pest",
+    tradeLabel: "Pest Control",
+    avatarBg: "#65a30d",
+    initials: "HP",
+    rating: 4.9,
+    ratingCount: 155,
+    jobsCompleted: 410,
+    distanceKm: 1.2,
+    responseTime: "⚡ 20 min dispatch",
+    basePrice: "₹249 Inspection / Herbal Gel",
+    priceAmount: 249,
+    locality: "Defence Colony",
+    verified: true,
+    experienceYears: 8,
+    specialties: ["Odorless Cockroach Herbal Gel", "Termite Drill-Fill-Seal", "Bedbug Heat & Steam Treat", "Ant & Rodent Proofing"],
+    reviews: [
+      { id: "rev-pest1-1", author: "Sunaina Bajaj", rating: 5, date: "Yesterday", text: "Kitchen had persistent German cockroach infestation. They applied odorless herbal gel behind all cabinets. Zero mess, pet safe, and pests vanished in 48 hours!", serviceType: "Kitchen Cockroach Gel" },
+      { id: "rev-pest1-2", author: "Rohit Chandra", rating: 5, date: "4 days ago", text: "Detected subterranean termites eating skirtings. Injected non-repellent chemical neatly. Very thorough.", serviceType: "Anti-Termite Treatment" }
+    ]
+  },
+
+  // --- CAR & TWO-WHEELER WASH & DETAILING ---
+  {
+    id: "pro-carwash-1",
+    name: "Doorstep Suds & Bike Detailing",
+    trade: "carwash",
+    tradeLabel: "Car & Bike Wash",
+    avatarBg: "#7c3aed",
+    initials: "DS",
+    rating: 4.9,
+    ratingCount: 240,
+    jobsCompleted: 670,
+    distanceKm: 0.7,
+    responseTime: "⚡ 15 min dispatch",
+    basePrice: "₹149 Bike Foam Wash / ₹299 Car",
+    priceAmount: 149,
+    locality: "Indiranagar 6th Main",
+    verified: true,
+    experienceYears: 6,
+    specialties: ["High-Pressure Foam Wash", "Chain Cleaning & Motul Lube", "Interior Vacuum & Dashboard Wax", "Scratch Polish & Headlight Clear"],
+    reviews: [
+      { id: "rev-wash1-1", author: "Aditya Roy", rating: 5, date: "Today", text: "They carry their own water tank and generator on a custom side-car! High pressure snow foam wash on my Royal Enfield and deep chain lube in 35 mins.", serviceType: "Bike Deep Detailing" },
+      { id: "rev-wash1-2", author: "Archana M.", rating: 5, date: "2 days ago", text: "Car vacuuming removed all pet hair from upholstery. Smells brand new.", serviceType: "Car Interior Spa" }
+    ]
+  },
+
+  // --- IT, WI-FI & SMART HOME ---
+  {
+    id: "pro-it-1",
+    name: "CyberNet Wi-Fi & Smart Home Tech",
+    trade: "it",
+    tradeLabel: "IT & Smart Home",
+    avatarBg: "#2563eb",
+    initials: "CN",
+    rating: 4.8,
+    ratingCount: 145,
+    jobsCompleted: 360,
+    distanceKm: 1.4,
+    responseTime: "⚡ 20 min dispatch",
+    basePrice: "₹199 Onsite Network & Device Audit",
+    priceAmount: 199,
+    locality: "HAL 2nd Stage",
+    verified: true,
+    experienceYears: 10,
+    specialties: ["Wi-Fi Dead Zone Mesh Setup", "Airtel / Jio Fiber Realignment", "CCTV & Wi-Fi Cam Fitting", "Laptop SSD Upgrade & Virus Clean"],
+    reviews: [
+      { id: "rev-it1-1", author: "Karthik Swaminathan", rating: 5, date: "Yesterday", text: "Work from home was suffering from bedroom Wi-Fi drops. Configured TP-Link Deco Mesh node with Gigabit backhaul. Constant 300 Mbps everywhere now!", serviceType: "Mesh Wi-Fi Setup" },
+      { id: "rev-it1-2", author: "Deepali Joshi", rating: 5, date: "3 days ago", text: "Installed Tapo smart cameras and video doorbell with phone live view. Extremely polite and knowledgeable.", serviceType: "Smart CCTV Install" }
+    ]
+  },
+
+  // --- CARPENTERS ---
+  {
+    id: "pro-carpenter-1",
+    name: "Gurpreet Wood Works",
     trade: "carpenter",
     tradeLabel: "Carpenter",
     avatarBg: "#b45309",
-    initials: "FF",
-    rating: 4.5,
-    ratingCount: 62,
-    jobsCompleted: 110,
-    distanceKm: 4.2,
-    responseTime: "⚡ Within 45 mins",
-    basePrice: "₹189 Base Visit",
-    priceAmount: 189,
-    locality: "Ulsoor",
+    initials: "GW",
+    rating: 4.9,
+    ratingCount: 96,
+    jobsCompleted: 265,
+    distanceKm: 1.8,
+    responseTime: "⚡ Within 30 mins",
+    basePrice: "₹199 Base Visit",
+    priceAmount: 199,
+    locality: "Domlur Stage 2",
     verified: true,
-    experienceYears: 7,
-    specialties: ["Modular Kitchen Adjustments", "Bed Slat Repair", "Window Latch Installation", "Study Table Assembly"],
+    experienceYears: 12,
+    specialties: ["Door Lock & Hinges", "Wardrobe Realignment", "Custom Shelves", "Furniture Restoration"],
     reviews: [
-      { id: "rev-c2-1", author: "Farida B.", rating: 5, date: "2 weeks ago", text: "Repaired broken hydraulic piston on our bed box. Quick and polite.", serviceType: "Bed Hydraulic Repair" }
+      { id: "rev-c1-1", author: "Ananya Desai", rating: 5, date: "4 days ago", text: "Replaced heavy godrej safety lock and aligned sliding wardrobe doors effortlessly.", serviceType: "Door Lock & Hinges" }
     ]
   },
+
+  // --- PAINTERS ---
   {
-    id: "pro-painter-2",
-    name: "Sunita Deco Painters",
+    id: "pro-painter-1",
+    name: "Arun Color Craft & Wall Finishing",
     trade: "painter",
     tradeLabel: "Painter",
     avatarBg: "#e11d48",
-    initials: "SD",
-    rating: 4.7,
-    ratingCount: 79,
-    jobsCompleted: 160,
-    distanceKm: 4.8,
-    responseTime: "⚡ Next-Slot Dispatch",
-    basePrice: "₹149 Base Visit",
+    initials: "AC",
+    rating: 4.8,
+    ratingCount: 115,
+    jobsCompleted: 310,
+    distanceKm: 2.3,
+    responseTime: "⚡ Same-Day Inspection",
+    basePrice: "₹149 Wall Assessment",
     priceAmount: 149,
-    locality: "Frazer Town",
+    locality: "Tippasandra",
     verified: true,
-    experienceYears: 9,
-    specialties: ["Stencil Art", "Waterproofing Primer", "Balcony Railing Paint", "Ceiling Mold Cleaning"],
+    experienceYears: 8,
+    specialties: ["Damp Proofing", "Texture Accent Walls", "Single Room Repaint", "Touchup & Wood Polish"],
     reviews: [
-      { id: "rev-pa2-1", author: "David John", rating: 5, date: "4 days ago", text: "Painted anti-rust enamel on our balcony grills. Very diligent masking of tiles.", serviceType: "Grill Enamel Paint" }
+      { id: "rev-pa1-1", author: "Gautam K.", rating: 5, date: "Last week", text: "Did single room repaint after tenant vacated. No splatters, finished in 4 hours with Asian Paints Royale.", serviceType: "Rental Touchup Paint" }
     ]
   },
+
+  // --- TAILORS ---
   {
-    id: "pro-tailor-2",
-    name: "Priya Stitch Craft",
+    id: "pro-tailor-1",
+    name: "Master Rajesh Alterations",
     trade: "tailor",
     tradeLabel: "Tailor",
     avatarBg: "#7c3aed",
-    initials: "PS",
-    rating: 4.9,
-    ratingCount: 112,
-    jobsCompleted: 280,
-    distanceKm: 2.8,
-    responseTime: "⚡ Express Same Day",
-    basePrice: "₹149 Doorstep Pickup",
-    priceAmount: 149,
-    locality: "Old Airport Road",
+    initials: "MR",
+    rating: 4.7,
+    ratingCount: 88,
+    jobsCompleted: 190,
+    distanceKm: 1.4,
+    responseTime: "⚡ Doorstep Pickup",
+    basePrice: "₹129 Doorstep Measuring",
+    priceAmount: 129,
+    locality: "HAL 2nd Stage",
     verified: true,
-    experienceYears: 13,
-    specialties: ["Designer Blouses", "Fall & Pico", "Trouser Tapering", "Kids Ethnic Costumes"],
+    experienceYears: 15,
+    specialties: ["Blouse & Dress Fitting", "Suit Resizing", "Curtain Hemming", "Zip & Lining Fix"],
     reviews: [
-      { id: "rev-t2-1", author: "Nalini Gupta", rating: 5, date: "3 days ago", text: "Took emergency alteration for wedding lehenga blouse. Finished in 6 hours with exceptional precision.", serviceType: "Emergency Lehenga Fix" }
+      { id: "rev-t1-1", author: "Meera Pillai", rating: 5, date: "5 days ago", text: "Took measurements right at my doorstep and returned altered kurtis in 24 hours. Perfect fitting!", serviceType: "Kurti Fitting" }
     ]
   },
+
+  // --- GARDENERS ---
   {
-    id: "pro-gardener-2",
-    name: "Meena Urban Garden Care",
+    id: "pro-gardener-1",
+    name: "Sunder Lal Greenthumb",
     trade: "gardener",
     tradeLabel: "Gardener",
     avatarBg: "#16a34a",
-    initials: "MG",
-    rating: 4.8,
-    ratingCount: 94,
-    jobsCompleted: 215,
-    distanceKm: 3.9,
-    responseTime: "⚡ Within 40 mins",
-    basePrice: "₹199 Visit & Soil Check",
+    initials: "SL",
+    rating: 4.9,
+    ratingCount: 130,
+    jobsCompleted: 340,
+    distanceKm: 1.5,
+    responseTime: "⚡ Within 25 mins",
+    basePrice: "₹199 Garden Audit / Prune",
     priceAmount: 199,
-    locality: "CV Raman Nagar",
-    verified: true,
-    experienceYears: 8,
-    specialties: ["Drip Irrigation Kits", "Terrace Gardening", "Indoor Plant Care", "Seasonal Flower Bedding"],
-    reviews: [
-      { id: "rev-g2-1", author: "Tarun Bajaj", rating: 5, date: "1 week ago", text: "Set up micro drip irrigation for my terrace pots so I can travel worry-free. Splendid work!", serviceType: "Drip Irrigation Setup" }
-    ]
-  },
-  {
-    id: "pro-plumber-3",
-    name: "Santosh Pipes & Sanitary",
-    trade: "plumber",
-    tradeLabel: "Plumber",
-    avatarBg: "#0284c7",
-    initials: "SP",
-    rating: 4.7,
-    ratingCount: 91,
-    jobsCompleted: 220,
-    distanceKm: 6.5,
-    responseTime: "⚡ 35-45 min dispatch",
-    basePrice: "₹149 Base Inspection",
-    priceAmount: 149,
-    locality: "HSR Layout Sector 1",
+    locality: "Koramangala 1st Block",
     verified: true,
     experienceYears: 10,
-    specialties: ["Overhead Tank Cleaning", "Underground Sump Check", "Commercial Sanitary", "Pipeline Descaling"],
+    specialties: ["Balcony Garden Setup", "Tree & Hedge Trimming", "Soil Manuring & Potting", "Pest Control Organic"],
     reviews: [
-      { id: "rev-p3-1", author: "Harish M.", rating: 4, date: "2 weeks ago", text: "Deep cleaned our 1000L Sintex tank with pressure washer. Clean and prompt.", serviceType: "Water Tank Cleaning" }
-    ]
-  },
-  {
-    id: "pro-electrician-3",
-    name: "Manoj Power Care",
-    trade: "electrician",
-    tradeLabel: "Electrician",
-    avatarBg: "#d97706",
-    initials: "MP",
-    rating: 4.6,
-    ratingCount: 68,
-    jobsCompleted: 145,
-    distanceKm: 7.2,
-    responseTime: "⚡ Within 45 mins",
-    basePrice: "₹179 Base Visit",
-    priceAmount: 179,
-    locality: "BTM Layout 2nd Stage",
-    verified: true,
-    experienceYears: 7,
-    specialties: ["Water Heater Element", "Submersible Starter", "LED Strip Lighting", "Old Cable Rewiring"],
-    reviews: [
-      { id: "rev-e3-1", author: "Chetan Prabhu", rating: 5, date: "1 week ago", text: "Diagnosed blown geyser heating coil and replaced it with genuine Venus part.", serviceType: "Geyser Heating Coil" }
+      { id: "rev-g1-1", author: "Ritu Nambiar", rating: 5, date: "3 days ago", text: "Transformed my neglected balcony into a lush haven. Brought organic compost and revived my plants.", serviceType: "Balcony Revamp" }
     ]
   }
 ];
 
-// App State Management
 class UtilityApp {
   constructor() {
-    this.storageKeyPros = "utility_pros_data_v1";
-    this.storageKeyRequests = "utility_requests_data_v1";
+    this.storageKeyPros = "utility_pros_data_v2"; // v2 with expanded Indian utility services
+    this.storageKeyRequests = "utility_requests_data_v2";
     
     this.professionals = this.loadProfessionals();
     this.requests = this.loadRequests();
@@ -337,8 +571,6 @@ class UtilityApp {
     this.activeReviewTargetProId = null;
     this.activeReviewRating = 5;
     this.activeDirectRequestPro = null;
-    
-    this.simulationIntervals = [];
 
     this.initElements();
     this.bindEvents();
@@ -346,7 +578,6 @@ class UtilityApp {
     this.updateRequestsBadge();
   }
 
-  // LocalStorage Helpers
   loadProfessionals() {
     try {
       const stored = localStorage.getItem(this.storageKeyPros);
@@ -406,11 +637,10 @@ class UtilityApp {
       
       this.render();
       this.updateRequestsBadge();
-      this.showToast("Demo data successfully reset to clean defaults!", "info");
+      this.showToast("Demo data reset to clean defaults!", "info");
     }
   }
 
-  // DOM Elements Initializer
   initElements() {
     this.directoryGrid = document.getElementById("directoryGrid");
     this.resultsCount = document.getElementById("resultsCount");
@@ -424,20 +654,16 @@ class UtilityApp {
     this.sortFilter = document.getElementById("sortFilter");
     this.resetFiltersBtn = document.getElementById("resetFiltersBtn");
     
-    // Modals
     this.directRequestModal = document.getElementById("directRequestModal");
     this.broadcastRequestModal = document.getElementById("broadcastRequestModal");
     this.reviewsModal = document.getElementById("reviewsModal");
     this.requestsDrawer = document.getElementById("requestsDrawer");
     
-    // Star Rating Picker
     this.starPicker = document.getElementById("starPicker");
     this.reviewStarsCountInput = document.getElementById("reviewRatingValue");
   }
 
-  // Event Listeners
   bindEvents() {
-    // Search input
     if (this.searchInput) {
       this.searchInput.addEventListener("input", (e) => {
         this.searchQuery = e.target.value.trim().toLowerCase();
@@ -458,7 +684,6 @@ class UtilityApp {
       });
     }
 
-    // Category chips
     this.categoryChips.forEach(chip => {
       chip.addEventListener("click", () => {
         const cat = chip.dataset.category;
@@ -466,7 +691,6 @@ class UtilityApp {
       });
     });
 
-    // Filters & Sorting selects
     if (this.distanceFilter) {
       this.distanceFilter.addEventListener("change", (e) => {
         this.filterDistance = e.target.value;
@@ -498,7 +722,6 @@ class UtilityApp {
       });
     }
 
-    // Header buttons
     const btnBroadcastHeader = document.getElementById("btnBroadcastHeader");
     if (btnBroadcastHeader) {
       btnBroadcastHeader.addEventListener("click", () => this.openBroadcastModal());
@@ -514,14 +737,12 @@ class UtilityApp {
       btnResetDemo.addEventListener("click", () => this.resetDemoData());
     }
 
-    // Modal Close buttons
     document.querySelectorAll("[data-close-modal]").forEach(btn => {
       btn.addEventListener("click", () => {
         this.closeAllModals();
       });
     });
 
-    // Close on backdrop click
     document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) {
@@ -530,7 +751,6 @@ class UtilityApp {
       });
     });
 
-    // Forms
     const directRequestForm = document.getElementById("directRequestForm");
     if (directRequestForm) {
       directRequestForm.addEventListener("submit", (e) => this.handleDirectRequestSubmit(e));
@@ -546,7 +766,6 @@ class UtilityApp {
       addReviewForm.addEventListener("submit", (e) => this.handleAddReviewSubmit(e));
     }
 
-    // Star picker events
     if (this.starPicker) {
       const stars = this.starPicker.querySelectorAll(".star");
       stars.forEach(star => {
@@ -569,11 +788,7 @@ class UtilityApp {
   setCategory(cat) {
     this.currentCategory = cat;
     this.categoryChips.forEach(c => {
-      if (c.dataset.category === cat) {
-        c.classList.add("active");
-      } else {
-        c.classList.remove("active");
-      }
+      c.classList.toggle("active", c.dataset.category === cat);
     });
     this.render();
   }
@@ -600,15 +815,12 @@ class UtilityApp {
     this.render();
   }
 
-  // Filter & Sort Logic
   getFilteredProfessionals() {
     return this.professionals.filter(pro => {
-      // Category filter
       if (this.currentCategory !== "all" && pro.trade !== this.currentCategory) {
         return false;
       }
 
-      // Search keyword filter
       if (this.searchQuery) {
         const query = this.searchQuery;
         const matchesTrade = pro.trade.toLowerCase().includes(query) || pro.tradeLabel.toLowerCase().includes(query);
@@ -620,19 +832,16 @@ class UtilityApp {
         }
       }
 
-      // Distance filter
       if (this.filterDistance !== "all") {
         const maxDist = parseFloat(this.filterDistance);
         if (pro.distanceKm > maxDist) return false;
       }
 
-      // Rating filter
       if (this.filterRating !== "all") {
         const minRating = parseFloat(this.filterRating);
         if (pro.rating < minRating) return false;
       }
 
-      // Completed jobs filter
       if (this.filterJobs !== "all") {
         const minJobs = parseInt(this.filterJobs, 10);
         if (pro.jobsCompleted < minJobs) return false;
@@ -653,13 +862,12 @@ class UtilityApp {
     });
   }
 
-  // Render Directory
   render() {
     const list = this.getFilteredProfessionals();
 
-    // Update Counts & Category Chip badges
     if (this.resultsCount) {
-      const catLabel = this.currentCategory === "all" ? "Everyday Utility" : this.currentCategory.toUpperCase();
+      const catObj = Array.from(this.categoryChips).find(c => c.dataset.category === this.currentCategory);
+      const catLabel = catObj ? catObj.querySelector("span:nth-child(2)").textContent : "Everyday Utility";
       this.resultsCount.innerHTML = `Showing <span>${list.length}</span> Verified ${catLabel} Professionals`;
     }
 
@@ -687,7 +895,6 @@ class UtilityApp {
 
     this.directoryGrid.innerHTML = list.map(pro => this.renderProCard(pro)).join("");
 
-    // Attach dynamic click events to buttons on newly rendered cards
     this.directoryGrid.querySelectorAll("[data-action='view-reviews']").forEach(btn => {
       btn.addEventListener("click", () => {
         const proId = btn.dataset.proId;
@@ -704,27 +911,16 @@ class UtilityApp {
   }
 
   updateCategoryChipCounts() {
-    const counts = {
-      all: this.professionals.length,
-      plumber: 0,
-      electrician: 0,
-      carpenter: 0,
-      painter: 0,
-      tailor: 0,
-      gardener: 0
-    };
-
+    const counts = { all: this.professionals.length };
     this.professionals.forEach(p => {
-      if (counts[p.trade] !== undefined) {
-        counts[p.trade]++;
-      }
+      counts[p.trade] = (counts[p.trade] || 0) + 1;
     });
 
     this.categoryChips.forEach(chip => {
       const cat = chip.dataset.category;
       const countSpan = chip.querySelector(".chip-count");
-      if (countSpan && counts[cat] !== undefined) {
-        countSpan.textContent = counts[cat];
+      if (countSpan) {
+        countSpan.textContent = counts[cat] !== undefined ? counts[cat] : 0;
       }
     });
   }
@@ -800,7 +996,6 @@ class UtilityApp {
     `;
   }
 
-  // Direct Request Modal
   openDirectRequestModal(proId) {
     const pro = this.professionals.find(p => p.id === proId);
     if (!pro) return;
@@ -855,7 +1050,7 @@ class UtilityApp {
           name: pro.name,
           trade: pro.tradeLabel,
           distanceKm: pro.distanceKm,
-          status: "Notified", // Notified -> Viewing -> Responded -> Accepted
+          status: "Notified",
           statusMsg: "Alert sent to provider app"
         }
       ]
@@ -871,11 +1066,9 @@ class UtilityApp {
     this.showToast(`Request sent to ${pro.name}! Live dispatch tracker opened.`, "success");
     this.openRequestsDrawer();
 
-    // Start live simulated provider response lifecycle
     this.simulateProviderLifecycle(newRequest.id, [pro.id]);
   }
 
-  // Broadcast Request Modal
   openBroadcastModal() {
     if (this.broadcastRequestModal) {
       this.broadcastRequestModal.classList.add("open");
@@ -895,28 +1088,21 @@ class UtilityApp {
       return;
     }
 
-    // Find nearby professionals for this trade
     const matchingPros = this.professionals.filter(p => p.trade === trade && p.distanceKm <= maxRadius);
 
     if (matchingPros.length === 0) {
-      alert(`No registered ${trade}s found within ${maxRadius} km. Please select a larger radius.`);
+      alert(`No registered pros for this trade within ${maxRadius} km. Please select a wider radius.`);
       return;
     }
 
-    const tradeLabels = {
-      plumber: "Plumber",
-      electrician: "Electrician",
-      carpenter: "Carpenter",
-      painter: "Painter",
-      tailor: "Tailor",
-      gardener: "Gardener"
-    };
+    const tradeObj = this.professionals.find(p => p.trade === trade);
+    const tradeLabel = tradeObj ? tradeObj.tradeLabel : trade;
 
     const newRequest = {
       id: "req-bc-" + Date.now(),
       type: "broadcast",
       trade: trade,
-      tradeLabel: tradeLabels[trade] || trade,
+      tradeLabel: tradeLabel,
       description: desc,
       address: address,
       slot: slot,
@@ -939,16 +1125,13 @@ class UtilityApp {
     this.closeAllModals();
     e.target.reset();
 
-    this.showToast(`⚡ Broadcasted to ${matchingPros.length} nearby ${tradeLabels[trade]}s!`, "success");
+    this.showToast(`⚡ Broadcasted to ${matchingPros.length} nearby ${tradeLabel}s!`, "success");
     this.openRequestsDrawer();
 
-    // Simulate provider responses
     this.simulateProviderLifecycle(newRequest.id, matchingPros.map(p => p.id));
   }
 
-  // Real-Time Notification & Provider Response Simulation
   simulateProviderLifecycle(requestId, proIds) {
-    // Stage 1: Provider opens alert (2 seconds)
     setTimeout(() => {
       const req = this.requests.find(r => r.id === requestId);
       if (!req || req.status === "Cancelled") return;
@@ -963,7 +1146,6 @@ class UtilityApp {
       }
     }, 2500);
 
-    // Stage 2: Provider responds / accepts (5.5 seconds)
     setTimeout(() => {
       const req = this.requests.find(r => r.id === requestId);
       if (!req || req.status === "Cancelled") return;
@@ -971,15 +1153,14 @@ class UtilityApp {
       if (req.notifiedPros.length > 0) {
         const respondingPro = req.notifiedPros[0];
         respondingPro.status = "Responded";
-        respondingPro.statusMsg = `Responded: "I'm available and 10 mins away!"`;
+        respondingPro.statusMsg = `Responded: "Available! Can reach in 15 mins with standard toolkit."`;
         req.status = "Provider Responded";
         this.saveRequests(this.requests);
         this.renderRequestsList();
-        this.showToast(`⚡ ${respondingPro.name} responded: Available to visit!`, "success");
+        this.showToast(`⚡ ${respondingPro.name} responded: Ready to visit!`, "success");
       }
     }, 5500);
 
-    // Stage 3: Auto-confirmation / Locked Dispatch (9 seconds)
     setTimeout(() => {
       const req = this.requests.find(r => r.id === requestId);
       if (!req || req.status === "Cancelled") return;
@@ -987,7 +1168,7 @@ class UtilityApp {
       if (req.notifiedPros.length > 0) {
         const pro = req.notifiedPros[0];
         pro.status = "Accepted";
-        pro.statusMsg = "Confirmed visit • En route with toolkit";
+        pro.statusMsg = "Confirmed visit • En route to your location";
         req.status = "Confirmed & En Route";
         this.saveRequests(this.requests);
         this.renderRequestsList();
@@ -996,7 +1177,6 @@ class UtilityApp {
     }, 9000);
   }
 
-  // Customer Reviews Modal & Dynamic Recalculation
   openReviewsModal(proId) {
     const pro = this.professionals.find(p => p.id === proId);
     if (!pro) return;
@@ -1092,27 +1272,23 @@ class UtilityApp {
     pro.ratingCount += 1;
     pro.jobsCompleted += 1;
 
-    // Recalculate average rating
     const totalStars = pro.reviews.reduce((sum, r) => sum + r.rating, 0);
     pro.rating = parseFloat((totalStars / pro.reviews.length).toFixed(1));
 
-    // Persist
     this.saveProfessionals(this.professionals);
 
-    // Refresh UIs
     this.renderReviewsList(pro);
     const proRatingElem = document.getElementById("reviewModalProRating");
     const proCountElem = document.getElementById("reviewModalProCount");
     if (proRatingElem) proRatingElem.textContent = `★ ${pro.rating.toFixed(1)}`;
     if (proCountElem) proCountElem.textContent = `Based on ${pro.reviews.length} customer reviews`;
 
-    this.render(); // update background card
+    this.render();
     e.target.reset();
     this.updateStarPickerUI(5);
     this.showToast(`Review published live! Updated ${pro.name}'s rating to ★ ${pro.rating}`, "success");
   }
 
-  // Live Requests Drawer / Panel
   openRequestsDrawer() {
     this.renderRequestsList();
     if (this.requestsDrawer) {
@@ -1230,7 +1406,6 @@ class UtilityApp {
     document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   }
 
-  // Toast System
   showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     if (!container) return;
@@ -1254,7 +1429,6 @@ class UtilityApp {
   }
 }
 
-// Global Startup
 window.addEventListener("DOMContentLoaded", () => {
   window.app = new UtilityApp();
 });

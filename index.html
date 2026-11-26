@@ -74,10 +74,10 @@
       </div>
 
       <h1 class="hero-title">
-        Everyday Fixes, Dispatched in <span>Minutes.</span>
+        Everyday Repairs, <span>Sorted.</span>
       </h1>
       <p class="hero-subtitle">
-        Connect directly with top-rated local plumbers, electricians, carpenters, painters, tailors, and gardeners right around your street.
+        Instant, verified neighborhood technicians for appliances, plumbing, RO tanks, mini-shifting, electricals, welding, locksmiths, and 15+ everyday home utilities.
       </p>
 
       <!-- Search Bar -->
@@ -93,7 +93,7 @@
             type="text" 
             id="searchInput" 
             class="search-input" 
-            placeholder="Search trade (e.g. plumber, electrician), name, or repair specialty..." 
+            placeholder="Search service (e.g. AC, washing machine, RO, welder, locksmith, tempo, plumber)..." 
             autocomplete="off"
           />
           <button id="searchClearBtn" class="search-clear-btn" title="Clear search">
@@ -111,38 +111,83 @@
         <div class="category-chips-wrapper">
           <button class="category-chip active" data-category="all">
             <span class="chip-icon">⚡</span>
-            <span>All Pros</span>
-            <span class="chip-count">14</span>
+            <span>All Services</span>
+            <span class="chip-count">24</span>
+          </button>
+          <button class="category-chip" data-category="appliance">
+            <span class="chip-icon">❄️</span>
+            <span>AC & Appliance</span>
+            <span class="chip-count">2</span>
           </button>
           <button class="category-chip" data-category="plumber">
             <span class="chip-icon">🔧</span>
             <span>Plumber</span>
-            <span class="chip-count">3</span>
+            <span class="chip-count">2</span>
           </button>
           <button class="category-chip" data-category="electrician">
             <span class="chip-icon">⚡</span>
             <span>Electrician</span>
-            <span class="chip-count">3</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="ro-tank">
+            <span class="chip-icon">💧</span>
+            <span>RO & Tank Care</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="movers">
+            <span class="chip-icon">🚚</span>
+            <span>Packers & Mini-Shift</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="locksmith">
+            <span class="chip-icon">🔑</span>
+            <span>Locksmith & Keys</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="inverter">
+            <span class="chip-icon">🔋</span>
+            <span>Inverter & Solar</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="welder">
+            <span class="chip-icon">👨‍🏭</span>
+            <span>Welder & Fabricator</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="pest">
+            <span class="chip-icon">🐜</span>
+            <span>Pest Control</span>
+            <span class="chip-count">1</span>
+          </button>
+          <button class="category-chip" data-category="carwash">
+            <span class="chip-icon">🚗</span>
+            <span>Car & Bike Wash</span>
+            <span class="chip-count">1</span>
+          </button>
+          <button class="category-chip" data-category="it">
+            <span class="chip-icon">📶</span>
+            <span>IT & Smart Home</span>
+            <span class="chip-count">1</span>
           </button>
           <button class="category-chip" data-category="carpenter">
             <span class="chip-icon">🪚</span>
             <span>Carpenter</span>
-            <span class="chip-count">3</span>
+            <span class="chip-count">1</span>
           </button>
           <button class="category-chip" data-category="painter">
             <span class="chip-icon">🎨</span>
             <span>Painter</span>
-            <span class="chip-count">2</span>
+            <span class="chip-count">1</span>
           </button>
           <button class="category-chip" data-category="tailor">
             <span class="chip-icon">🧵</span>
             <span>Tailor</span>
-            <span class="chip-count">2</span>
+            <span class="chip-count">1</span>
           </button>
           <button class="category-chip" data-category="gardener">
             <span class="chip-icon">🌿</span>
             <span>Gardener</span>
-            <span class="chip-count">2</span>
+            <span class="chip-count">1</span>
           </button>
         </div>
       </div>
@@ -352,12 +397,21 @@
             <div class="form-group">
               <label class="form-label" for="broadcastTrade">Service Trade *</label>
               <select id="broadcastTrade" class="form-select">
-                <option value="plumber">🔧 Plumber</option>
-                <option value="electrician">⚡ Electrician</option>
-                <option value="carpenter">🪚 Carpenter</option>
-                <option value="painter">🎨 Painter</option>
-                <option value="tailor">🧵 Tailor</option>
-                <option value="gardener">🌿 Gardener</option>
+                <option value="appliance">❄️ AC, Washing Machine & Appliance</option>
+                <option value="plumber">🔧 Plumber & Pipe Leakage</option>
+                <option value="electrician">⚡ Electrician & Wiring</option>
+                <option value="ro-tank">💧 Water Tank & RO Purifier Care</option>
+                <option value="movers">🚚 Packers & Movers / Mini-Shift</option>
+                <option value="locksmith">🔑 Locksmith & Key Maker</option>
+                <option value="inverter">🔋 Inverter & Solar Backup</option>
+                <option value="welder">👨‍🏭 Welder & Safety Grill Fabricator</option>
+                <option value="pest">🐜 Pest Control & Termite Care</option>
+                <option value="carwash">🚗 Car & Bike Doorstep Detailing</option>
+                <option value="it">📶 IT, Wi-Fi & Smart Home Setup</option>
+                <option value="carpenter">🪚 Carpenter & Furniture</option>
+                <option value="painter">🎨 Painter & Wall Finish</option>
+                <option value="tailor">🧵 Tailor & Alterations</option>
+                <option value="gardener">🌿 Gardener & Plant Care</option>
               </select>
             </div>
             <div class="form-group">
@@ -510,8 +564,17 @@
             Available Everyday Trades
           </div>
           <div class="footer-trades-list">
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('appliance'); return false;">❄️ AC & Appliances</a>
             <a href="#" class="footer-trade-link" onclick="window.app.setCategory('plumber'); return false;">🔧 Plumbers</a>
             <a href="#" class="footer-trade-link" onclick="window.app.setCategory('electrician'); return false;">⚡ Electricians</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('ro-tank'); return false;">💧 RO & Tank Care</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('movers'); return false;">🚚 Mini-Shift Tempo</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('locksmith'); return false;">🔑 Locksmith</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('inverter'); return false;">🔋 Inverter & Solar</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('welder'); return false;">👨‍🏭 Welder / Grills</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('pest'); return false;">🐜 Pest Control</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('carwash'); return false;">🚗 Car & Bike Wash</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('it'); return false;">📶 Wi-Fi & Smart Home</a>
             <a href="#" class="footer-trade-link" onclick="window.app.setCategory('carpenter'); return false;">🪚 Carpenters</a>
             <a href="#" class="footer-trade-link" onclick="window.app.setCategory('painter'); return false;">🎨 Painters</a>
             <a href="#" class="footer-trade-link" onclick="window.app.setCategory('tailor'); return false;">🧵 Tailors</a>
