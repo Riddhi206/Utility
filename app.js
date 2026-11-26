@@ -572,8 +572,12 @@ class UtilityApp {
     this.activeReviewRating = 5;
     this.activeDirectRequestPro = null;
 
+    this.stagedDirectMedia = [];
+    this.stagedBroadcastMedia = [];
+
     this.initElements();
     this.bindEvents();
+    this.bindMediaUploadEvents();
     this.render();
     this.updateRequestsBadge();
   }
@@ -783,6 +787,176 @@ class UtilityApp {
         this.updateStarPickerUI(this.activeReviewRating);
       });
     }
+  }
+
+  bindMediaUploadEvents() {
+    const directInput = document.getElementById("directMediaInput");
+    const broadcastInput = document.getElementById("broadcastMediaInput");
+    const directZone = document.getElementById("directMediaZone");
+    const broadcastZone = document.getElementById("broadcastMediaZone");
+
+    if (directInput) {
+      directInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          this.processUploadedFiles(e.target.files, this.stagedDirectMedia, "directMediaPreviewList");
+        }
+      });
+    }
+
+    if (broadcastInput) {
+      broadcastInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          this.processUploadedFiles(e.target.files, this.stagedBroadcastMedia, "broadcastMediaPreviewList");
+        }
+      });
+    }
+
+    [
+      { zone: directZone, arr: () => this.stagedDirectMedia, listId: "directMediaPreviewList" },
+      { zone: broadcastZone, arr: () => this.stagedBroadcastMedia, listId: "broadcastMediaPreviewList" }
+    ].forEach(({ zone, arr, listId }) => {
+      if (!zone) return;
+      ['dragenter', 'dragover'].forEach(name => {
+        zone.addEventListener(name, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(name => {
+        zone.addEventListener(name, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('dragover');
+        });
+      });
+      zone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          this.processUploadedFiles(e.dataTransfer.files, arr(), listId);
+        }
+      });
+    });
+  }
+
+  processUploadedFiles(files, targetArray, previewContainerId) {
+    Array.from(files).forEach(file => {
+      const isVideo = file.type.startsWith("video/");
+      const isImage = file.type.startsWith("image/");
+      if (!isImage && !isVideo) return;
+
+      const fileId = "m-" + Date.now() + "-" + Math.random().toString(36).substr(2, 4);
+
+      if (isImage) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+            const maxDim = 800;
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.75);
+
+            targetArray.push({
+              id: fileId,
+              name: file.name,
+              type: "image",
+              url: compressed
+            });
+            this.renderMediaPreviews(targetArray, previewContainerId);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else if (isVideo) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          targetArray.push({
+            id: fileId,
+            name: file.name,
+            type: "video",
+            url: e.target.result
+          });
+          this.renderMediaPreviews(targetArray, previewContainerId);
+        };
+        if (file.size <= 8 * 1024 * 1024) {
+          reader.readAsDataURL(file);
+        } else {
+          targetArray.push({
+            id: fileId,
+            name: file.name,
+            type: "video",
+            url: URL.createObjectURL(file)
+          });
+          this.renderMediaPreviews(targetArray, previewContainerId);
+        }
+      }
+    });
+  }
+
+  renderMediaPreviews(mediaArray, containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    if (mediaArray.length === 0) {
+      container.style.display = "none";
+      container.innerHTML = "";
+      return;
+    }
+
+    container.style.display = "flex";
+    container.innerHTML = mediaArray.map(item => `
+      <div class="media-preview-item" data-media-id="${item.id}">
+        ${item.type === 'video' ? `
+          <video src="${item.url}" class="media-preview-thumb" muted></video>
+          <div class="media-preview-video-icon">▶</div>
+          <span class="media-badge-tag">VIDEO</span>
+        ` : `
+          <img src="${item.url}" alt="${item.name}" class="media-preview-thumb">
+          <span class="media-badge-tag">IMG</span>
+        `}
+        <button type="button" class="media-remove-btn" onclick="window.app.removeStagedMedia('${containerId}', '${item.id}')" title="Remove">&times;</button>
+      </div>
+    `).join("");
+  }
+
+  removeStagedMedia(containerId, mediaId) {
+    if (containerId === "directMediaPreviewList") {
+      this.stagedDirectMedia = this.stagedDirectMedia.filter(m => m.id !== mediaId);
+      this.renderMediaPreviews(this.stagedDirectMedia, containerId);
+    } else if (containerId === "broadcastMediaPreviewList") {
+      this.stagedBroadcastMedia = this.stagedBroadcastMedia.filter(m => m.id !== mediaId);
+      this.renderMediaPreviews(this.stagedBroadcastMedia, containerId);
+    }
+  }
+
+  openLightbox(reqId, mediaId) {
+    const req = this.requests.find(r => r.id === reqId);
+    if (!req || !req.mediaAttachments) return;
+    const item = req.mediaAttachments.find(m => m.id === mediaId);
+    if (!item) return;
+
+    const content = document.getElementById("mediaLightboxContent");
+    const modal = document.getElementById("mediaLightboxModal");
+    if (!content || !modal) return;
+
+    if (item.type === "video") {
+      content.innerHTML = `<video src="${item.url}" controls autoplay style="max-width: 100%; max-height: 70vh; border-radius: 8px;"></video>`;
+    } else {
+      content.innerHTML = `<img src="${item.url}" alt="${item.name}" style="max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px;">`;
+    }
+    modal.classList.add("open");
   }
 
   setCategory(cat) {
@@ -1001,6 +1175,8 @@ class UtilityApp {
     if (!pro) return;
 
     this.activeDirectRequestPro = pro;
+    this.stagedDirectMedia = [];
+    this.renderMediaPreviews(this.stagedDirectMedia, "directMediaPreviewList");
 
     const modalProName = document.getElementById("directProName");
     const modalProTrade = document.getElementById("directProTrade");
@@ -1032,6 +1208,8 @@ class UtilityApp {
       return;
     }
 
+    const hasMedia = this.stagedDirectMedia.length > 0;
+
     const newRequest = {
       id: "req-" + Date.now(),
       type: "direct",
@@ -1044,6 +1222,7 @@ class UtilityApp {
       phone: phone || "9876543210",
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       status: "Notified",
+      mediaAttachments: [...this.stagedDirectMedia],
       notifiedPros: [
         {
           id: pro.id,
@@ -1051,7 +1230,7 @@ class UtilityApp {
           trade: pro.tradeLabel,
           distanceKm: pro.distanceKm,
           status: "Notified",
-          statusMsg: "Alert sent to provider app"
+          statusMsg: hasMedia ? "Alert sent with attached problem photos/video" : "Alert sent to provider app"
         }
       ]
     };
@@ -1059,6 +1238,9 @@ class UtilityApp {
     this.requests.unshift(newRequest);
     this.saveRequests(this.requests);
     this.updateRequestsBadge();
+
+    this.stagedDirectMedia = [];
+    this.renderMediaPreviews(this.stagedDirectMedia, "directMediaPreviewList");
 
     this.closeAllModals();
     e.target.reset();
@@ -1070,6 +1252,8 @@ class UtilityApp {
   }
 
   openBroadcastModal() {
+    this.stagedBroadcastMedia = [];
+    this.renderMediaPreviews(this.stagedBroadcastMedia, "broadcastMediaPreviewList");
     if (this.broadcastRequestModal) {
       this.broadcastRequestModal.classList.add("open");
     }
@@ -1097,6 +1281,7 @@ class UtilityApp {
 
     const tradeObj = this.professionals.find(p => p.trade === trade);
     const tradeLabel = tradeObj ? tradeObj.tradeLabel : trade;
+    const hasMedia = this.stagedBroadcastMedia.length > 0;
 
     const newRequest = {
       id: "req-bc-" + Date.now(),
@@ -1108,19 +1293,23 @@ class UtilityApp {
       slot: slot,
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       status: "Broadcast Dispatched",
+      mediaAttachments: [...this.stagedBroadcastMedia],
       notifiedPros: matchingPros.map(p => ({
         id: p.id,
         name: p.name,
         trade: p.tradeLabel,
         distanceKm: p.distanceKm,
         status: "Notified",
-        statusMsg: `Alert beamed (${p.distanceKm} km away)`
+        statusMsg: hasMedia ? `Alert beamed with photos (${p.distanceKm} km away)` : `Alert beamed (${p.distanceKm} km away)`
       }))
     };
 
     this.requests.unshift(newRequest);
     this.saveRequests(this.requests);
     this.updateRequestsBadge();
+
+    this.stagedBroadcastMedia = [];
+    this.renderMediaPreviews(this.stagedBroadcastMedia, "broadcastMediaPreviewList");
 
     this.closeAllModals();
     e.target.reset();
@@ -1357,7 +1546,33 @@ class UtilityApp {
             <span class="request-status-pill ${statusClass}">${req.status}</span>
           </div>
           <p style="font-size: 0.85rem; color: #334155; margin-bottom: 8px;"><strong>Issue:</strong> ${req.description}</p>
-          <p style="font-size: 0.8rem; color: #64748b;"><strong>Address:</strong> ${req.address}</p>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 8px;"><strong>Address:</strong> ${req.address}</p>
+
+          ${req.mediaAttachments && req.mediaAttachments.length > 0 ? `
+            <div class="request-card-media-gallery" style="margin-bottom: 10px;">
+              <div style="font-size: 0.76rem; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 5px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span>Attached Problem Photos/Video (${req.mediaAttachments.length}):</span>
+              </div>
+              <div class="request-media-thumbs-row">
+                ${req.mediaAttachments.map(m => `
+                  <div class="request-media-thumb-box" onclick="window.app.openLightbox('${req.id}', '${m.id}')" title="Click to view full size">
+                    ${m.type === 'video' ? `
+                      <video src="${m.url}" muted></video>
+                      <div class="media-preview-video-icon" style="font-size: 0.7rem;">▶</div>
+                      <span class="media-badge-tag">VIDEO</span>
+                    ` : `
+                      <img src="${m.url}" alt="${m.name}">
+                      <span class="media-badge-tag">IMG</span>
+                    `}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
 
           <div class="pro-notification-status-list">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #475569;">

@@ -338,6 +338,30 @@
             <textarea id="directReqDescription" class="form-textarea" placeholder="E.g., Kitchen mixer tap leaking from pipe connector; need quick fix." required></textarea>
           </div>
 
+          <!-- Photo & Video Attachments for Direct Request -->
+          <div class="form-group">
+            <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Add Photos / Video of Problem <small style="color: #64748b; font-weight: normal;">(Optional)</small></span>
+              <span style="font-size: 0.72rem; color: #16a34a; font-weight: 700;">📷 Helps pro bring exact spare parts</span>
+            </label>
+            <div class="media-upload-zone" id="directMediaZone">
+              <input type="file" id="directMediaInput" accept="image/*,video/*" multiple style="display: none;">
+              <div class="upload-trigger-content" onclick="document.getElementById('directMediaInput').click();">
+                <div class="upload-icon-circle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                </div>
+                <div class="upload-text-group">
+                  <span class="upload-primary-text">Click or drag & drop <strong>photos</strong> or <strong>short video</strong></span>
+                  <span class="upload-sub-text">Camera, gallery, or files &middot; PNG, JPG, MP4</span>
+                </div>
+              </div>
+              <div id="directMediaPreviewList" class="media-preview-grid" style="display: none;"></div>
+            </div>
+          </div>
+
           <div class="form-group">
             <label class="form-label" for="directReqAddress">Service Address & Landmark *</label>
             <input type="text" id="directReqAddress" class="form-input" placeholder="Flat 402, Green Glen Apartments, 12th Main Indiranagar" required>
@@ -427,6 +451,30 @@
           <div class="form-group">
             <label class="form-label" for="broadcastDesc">Job Requirement / Problem Details *</label>
             <textarea id="broadcastDesc" class="form-textarea" placeholder="E.g., Main switch tripping repeatedly when AC is switched on. Need urgent inspection." required></textarea>
+          </div>
+
+          <!-- Photo & Video Attachments for Broadcast Request -->
+          <div class="form-group">
+            <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Add Photos / Video of Problem <small style="color: #64748b; font-weight: normal;">(Optional)</small></span>
+              <span style="font-size: 0.72rem; color: #16a34a; font-weight: 700;">Faster accurate quotes</span>
+            </label>
+            <div class="media-upload-zone" id="broadcastMediaZone">
+              <input type="file" id="broadcastMediaInput" accept="image/*,video/*" multiple style="display: none;">
+              <div class="upload-trigger-content" onclick="document.getElementById('broadcastMediaInput').click();">
+                <div class="upload-icon-circle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                </div>
+                <div class="upload-text-group">
+                  <span class="upload-primary-text">Click or drag & drop <strong>photos</strong> or <strong>short video</strong></span>
+                  <span class="upload-sub-text">PNG, JPG, MP4 &middot; Direct camera upload supported</span>
+                </div>
+              </div>
+              <div id="broadcastMediaPreviewList" class="media-preview-grid" style="display: none;"></div>
+            </div>
           </div>
 
           <div class="form-group">
@@ -541,6 +589,26 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Media Preview Lightbox Modal -->
+  <div id="mediaLightboxModal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 720px; background: #09090b; color: white;">
+      <div class="modal-header" style="border-bottom: 1px solid #27272a;">
+        <h3 class="modal-title" style="color: white; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+          </svg>
+          Attached Problem Media
+        </h3>
+        <button class="modal-close-btn" data-close-modal style="color: #a1a1aa;">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 16px; align-items: center; justify-content: center; background: #09090b; min-height: 280px;" id="mediaLightboxContent">
+        <!-- Rendered dynamically -->
       </div>
     </div>
   </div>
