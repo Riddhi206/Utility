@@ -1,0 +1,5 @@
+# Local server & test scripts
+server.ps1
+*.png
+.DS_Store
+Thumbs.db

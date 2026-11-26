@@ -1,0 +1,1260 @@
+/**
+ * Utility Web Application - Interactive Marketplace Core Engine
+ * Manages Service Categories, Filtering, Sorting, Reviews, Direct & Broadcast Requests,
+ * Provider Real-Time Notification Dispatch Simulation & LocalStorage Persistence.
+ */
+
+// Initial Default Dataset of Registered Professionals
+const DEFAULT_PROFESSIONALS = [
+  {
+    id: "pro-plumber-1",
+    name: "Vikram Hydro Fix",
+    trade: "plumber",
+    tradeLabel: "Plumber",
+    avatarBg: "#0284c7",
+    initials: "VH",
+    rating: 4.9,
+    ratingCount: 142,
+    jobsCompleted: 380,
+    distanceKm: 0.9,
+    responseTime: "⚡ 10-15 min dispatch",
+    basePrice: "₹149 Base Inspection",
+    priceAmount: 149,
+    locality: "Indiranagar 100ft Rd",
+    verified: true,
+    experienceYears: 9,
+    specialties: ["Leakage Repair", "Taps & Mixer Installation", "Drainage Unblocking", "Water Purifier Fitting"],
+    reviews: [
+      { id: "rev-p1-1", author: "Karan Verma", rating: 5, date: "Yesterday", text: "Fixed severe bathroom pipe leakage in 20 minutes. Arrived on an electric scooter fully equipped. Super clean work!", serviceType: "Emergency Pipe Leak" },
+      { id: "rev-p1-2", author: "Sneha Rao", rating: 5, date: "3 days ago", text: "Installed Jaguar kitchen mixer seamlessly. Transparent pricing, no extra demands.", serviceType: "Mixer Tap Fitting" }
+    ]
+  },
+  {
+    id: "pro-electrician-1",
+    name: "Amit Sharma Electricals",
+    trade: "electrician",
+    tradeLabel: "Electrician",
+    avatarBg: "#d97706",
+    initials: "AS",
+    rating: 4.8,
+    ratingCount: 210,
+    jobsCompleted: 520,
+    distanceKm: 1.2,
+    responseTime: "⚡ 15 min dispatch",
+    basePrice: "₹179 Base Visit",
+    priceAmount: 179,
+    locality: "Defence Colony",
+    verified: true,
+    experienceYears: 11,
+    specialties: ["MCB & Short Circuit", "Appliance Wiring", "Inverter Setup", "Smart Switch Installation"],
+    reviews: [
+      { id: "rev-e1-1", author: "Rahul Nair", rating: 5, date: "2 days ago", text: "Whole apartment tripping issue resolved. Found the grounded neutral in minutes.", serviceType: "Tripping MCB Repair" },
+      { id: "rev-e1-2", author: "Pooja Hegde", rating: 4, date: "1 week ago", text: "Installed ceiling fan and chandelier. Very neat concealed wiring.", serviceType: "Chandelier & Fan Fitting" }
+    ]
+  },
+  {
+    id: "pro-carpenter-1",
+    name: "Gurpreet Wood Works",
+    trade: "carpenter",
+    tradeLabel: "Carpenter",
+    avatarBg: "#b45309",
+    initials: "GW",
+    rating: 4.9,
+    ratingCount: 96,
+    jobsCompleted: 265,
+    distanceKm: 1.8,
+    responseTime: "⚡ Within 30 mins",
+    basePrice: "₹199 Base Visit",
+    priceAmount: 199,
+    locality: "Domlur Stage 2",
+    verified: true,
+    experienceYears: 12,
+    specialties: ["Door Lock & Hinges", "Wardrobe Realignment", "Custom Shelves", "Furniture Restoration"],
+    reviews: [
+      { id: "rev-c1-1", author: "Ananya Desai", rating: 5, date: "4 days ago", text: "Replaced heavy godrej safety lock and aligned balking sliding wardrobe doors effortlessly.", serviceType: "Door Lock & Hinges" }
+    ]
+  },
+  {
+    id: "pro-tailor-1",
+    name: "Master Rajesh Alterations",
+    trade: "tailor",
+    tradeLabel: "Tailor",
+    avatarBg: "#7c3aed",
+    initials: "MR",
+    rating: 4.7,
+    ratingCount: 88,
+    jobsCompleted: 190,
+    distanceKm: 1.4,
+    responseTime: "⚡ Pick & Drop / Doorstep",
+    basePrice: "₹129 Doorstep Measuring",
+    priceAmount: 129,
+    locality: "HAL 2nd Stage",
+    verified: true,
+    experienceYears: 15,
+    specialties: ["Blouse & Dress Fitting", "Suit Resizing", "Curtain Hemming", "Zip & Lining Fix"],
+    reviews: [
+      { id: "rev-t1-1", author: "Meera Pillai", rating: 5, date: "5 days ago", text: "Took measurements right at my doorstep and returned altered designer kurtis within 24 hours. Perfect fitting!", serviceType: "Kurti Fitting" }
+    ]
+  },
+  {
+    id: "pro-painter-1",
+    name: "Arun Color Craft",
+    trade: "painter",
+    tradeLabel: "Painter",
+    avatarBg: "#e11d48",
+    initials: "AC",
+    rating: 4.8,
+    ratingCount: 115,
+    jobsCompleted: 310,
+    distanceKm: 2.3,
+    responseTime: "⚡ Same-Day Inspection",
+    basePrice: "₹149 Wall Assessment",
+    priceAmount: 149,
+    locality: "Tippasandra",
+    verified: true,
+    experienceYears: 8,
+    specialties: ["Damp Proofing", "Texture Accent Walls", "Single Room Repaint", "Touchup & Wood Polish"],
+    reviews: [
+      { id: "rev-pa1-1", author: "Gautam K.", rating: 5, date: "Last week", text: "Did single room repaint after tenant vacated. No splatters, finished in 4 hours with Asian Paints Royale.", serviceType: "Rental Touchup Paint" }
+    ]
+  },
+  {
+    id: "pro-gardener-1",
+    name: "Sunder Lal Greenthumb",
+    trade: "gardener",
+    tradeLabel: "Gardener",
+    avatarBg: "#16a34a",
+    initials: "SL",
+    rating: 4.9,
+    ratingCount: 130,
+    jobsCompleted: 340,
+    distanceKm: 1.5,
+    responseTime: "⚡ Within 25 mins",
+    basePrice: "₹199 Garden Audit / Prune",
+    priceAmount: 199,
+    locality: "Koramangala 1st Block",
+    verified: true,
+    experienceYears: 10,
+    specialties: ["Balcony Garden Setup", "Tree & Hedge Trimming", "Soil Manuring & Potting", "Pest Control Organic"],
+    reviews: [
+      { id: "rev-g1-1", author: "Ritu Nambiar", rating: 5, date: "3 days ago", text: "Transformed my neglected balcony into a lush haven. Brought premium compost and revived my dying bougainvillea.", serviceType: "Balcony Revamp" }
+    ]
+  },
+  {
+    id: "pro-plumber-2",
+    name: "Ramesh Kumar Plumbing",
+    trade: "plumber",
+    tradeLabel: "Plumber",
+    avatarBg: "#0284c7",
+    initials: "RK",
+    rating: 4.6,
+    ratingCount: 84,
+    jobsCompleted: 175,
+    distanceKm: 3.4,
+    responseTime: "⚡ 20-30 min dispatch",
+    basePrice: "₹149 Base Visit",
+    priceAmount: 149,
+    locality: "Murugeshpalya",
+    verified: true,
+    experienceYears: 6,
+    specialties: ["Flush Tank Overhaul", "Geyser Connection", "Clogged Basin Clear", "Pressure Pump Check"],
+    reviews: [
+      { id: "rev-p2-1", author: "Vijay Sen", rating: 4, date: "1 week ago", text: "Good quick work replacing concealed flush valve.", serviceType: "Flush Valve Overhaul" }
+    ]
+  },
+  {
+    id: "pro-electrician-2",
+    name: "Deepa Spark Solutions",
+    trade: "electrician",
+    tradeLabel: "Electrician",
+    avatarBg: "#d97706",
+    initials: "DS",
+    rating: 4.9,
+    ratingCount: 178,
+    jobsCompleted: 440,
+    distanceKm: 2.1,
+    responseTime: "⚡ 15 min dispatch",
+    basePrice: "₹179 Base Visit",
+    priceAmount: 179,
+    locality: "Koramangala 4th Block",
+    verified: true,
+    experienceYears: 10,
+    specialties: ["EV Charger Line Setup", "Switchboard Upgrade", "Power Line Earthing", "Geyser Thermostat"],
+    reviews: [
+      { id: "rev-e2-1", author: "Akash Singhal", rating: 5, date: "Yesterday", text: "Deepa installed dedicated 16A line for EV charger. Tested earthing voltage thoroughly.", serviceType: "EV Charger Line" }
+    ]
+  },
+  {
+    id: "pro-carpenter-2",
+    name: "Farhan Furniture Fix",
+    trade: "carpenter",
+    tradeLabel: "Carpenter",
+    avatarBg: "#b45309",
+    initials: "FF",
+    rating: 4.5,
+    ratingCount: 62,
+    jobsCompleted: 110,
+    distanceKm: 4.2,
+    responseTime: "⚡ Within 45 mins",
+    basePrice: "₹189 Base Visit",
+    priceAmount: 189,
+    locality: "Ulsoor",
+    verified: true,
+    experienceYears: 7,
+    specialties: ["Modular Kitchen Adjustments", "Bed Slat Repair", "Window Latch Installation", "Study Table Assembly"],
+    reviews: [
+      { id: "rev-c2-1", author: "Farida B.", rating: 5, date: "2 weeks ago", text: "Repaired broken hydraulic piston on our bed box. Quick and polite.", serviceType: "Bed Hydraulic Repair" }
+    ]
+  },
+  {
+    id: "pro-painter-2",
+    name: "Sunita Deco Painters",
+    trade: "painter",
+    tradeLabel: "Painter",
+    avatarBg: "#e11d48",
+    initials: "SD",
+    rating: 4.7,
+    ratingCount: 79,
+    jobsCompleted: 160,
+    distanceKm: 4.8,
+    responseTime: "⚡ Next-Slot Dispatch",
+    basePrice: "₹149 Base Visit",
+    priceAmount: 149,
+    locality: "Frazer Town",
+    verified: true,
+    experienceYears: 9,
+    specialties: ["Stencil Art", "Waterproofing Primer", "Balcony Railing Paint", "Ceiling Mold Cleaning"],
+    reviews: [
+      { id: "rev-pa2-1", author: "David John", rating: 5, date: "4 days ago", text: "Painted anti-rust enamel on our balcony grills. Very diligent masking of tiles.", serviceType: "Grill Enamel Paint" }
+    ]
+  },
+  {
+    id: "pro-tailor-2",
+    name: "Priya Stitch Craft",
+    trade: "tailor",
+    tradeLabel: "Tailor",
+    avatarBg: "#7c3aed",
+    initials: "PS",
+    rating: 4.9,
+    ratingCount: 112,
+    jobsCompleted: 280,
+    distanceKm: 2.8,
+    responseTime: "⚡ Express Same Day",
+    basePrice: "₹149 Doorstep Pickup",
+    priceAmount: 149,
+    locality: "Old Airport Road",
+    verified: true,
+    experienceYears: 13,
+    specialties: ["Designer Blouses", "Fall & Pico", "Trouser Tapering", "Kids Ethnic Costumes"],
+    reviews: [
+      { id: "rev-t2-1", author: "Nalini Gupta", rating: 5, date: "3 days ago", text: "Took emergency alteration for wedding lehenga blouse. Finished in 6 hours with exceptional precision.", serviceType: "Emergency Lehenga Fix" }
+    ]
+  },
+  {
+    id: "pro-gardener-2",
+    name: "Meena Urban Garden Care",
+    trade: "gardener",
+    tradeLabel: "Gardener",
+    avatarBg: "#16a34a",
+    initials: "MG",
+    rating: 4.8,
+    ratingCount: 94,
+    jobsCompleted: 215,
+    distanceKm: 3.9,
+    responseTime: "⚡ Within 40 mins",
+    basePrice: "₹199 Visit & Soil Check",
+    priceAmount: 199,
+    locality: "CV Raman Nagar",
+    verified: true,
+    experienceYears: 8,
+    specialties: ["Drip Irrigation Kits", "Terrace Gardening", "Indoor Plant Care", "Seasonal Flower Bedding"],
+    reviews: [
+      { id: "rev-g2-1", author: "Tarun Bajaj", rating: 5, date: "1 week ago", text: "Set up micro drip irrigation for my terrace pots so I can travel worry-free. Splendid work!", serviceType: "Drip Irrigation Setup" }
+    ]
+  },
+  {
+    id: "pro-plumber-3",
+    name: "Santosh Pipes & Sanitary",
+    trade: "plumber",
+    tradeLabel: "Plumber",
+    avatarBg: "#0284c7",
+    initials: "SP",
+    rating: 4.7,
+    ratingCount: 91,
+    jobsCompleted: 220,
+    distanceKm: 6.5,
+    responseTime: "⚡ 35-45 min dispatch",
+    basePrice: "₹149 Base Inspection",
+    priceAmount: 149,
+    locality: "HSR Layout Sector 1",
+    verified: true,
+    experienceYears: 10,
+    specialties: ["Overhead Tank Cleaning", "Underground Sump Check", "Commercial Sanitary", "Pipeline Descaling"],
+    reviews: [
+      { id: "rev-p3-1", author: "Harish M.", rating: 4, date: "2 weeks ago", text: "Deep cleaned our 1000L Sintex tank with pressure washer. Clean and prompt.", serviceType: "Water Tank Cleaning" }
+    ]
+  },
+  {
+    id: "pro-electrician-3",
+    name: "Manoj Power Care",
+    trade: "electrician",
+    tradeLabel: "Electrician",
+    avatarBg: "#d97706",
+    initials: "MP",
+    rating: 4.6,
+    ratingCount: 68,
+    jobsCompleted: 145,
+    distanceKm: 7.2,
+    responseTime: "⚡ Within 45 mins",
+    basePrice: "₹179 Base Visit",
+    priceAmount: 179,
+    locality: "BTM Layout 2nd Stage",
+    verified: true,
+    experienceYears: 7,
+    specialties: ["Water Heater Element", "Submersible Starter", "LED Strip Lighting", "Old Cable Rewiring"],
+    reviews: [
+      { id: "rev-e3-1", author: "Chetan Prabhu", rating: 5, date: "1 week ago", text: "Diagnosed blown geyser heating coil and replaced it with genuine Venus part.", serviceType: "Geyser Heating Coil" }
+    ]
+  }
+];
+
+// App State Management
+class UtilityApp {
+  constructor() {
+    this.storageKeyPros = "utility_pros_data_v1";
+    this.storageKeyRequests = "utility_requests_data_v1";
+    
+    this.professionals = this.loadProfessionals();
+    this.requests = this.loadRequests();
+    
+    this.currentCategory = "all";
+    this.searchQuery = "";
+    this.filterDistance = "all";
+    this.filterRating = "all";
+    this.filterJobs = "all";
+    this.sortBy = "nearest";
+    
+    this.activeReviewTargetProId = null;
+    this.activeReviewRating = 5;
+    this.activeDirectRequestPro = null;
+    
+    this.simulationIntervals = [];
+
+    this.initElements();
+    this.bindEvents();
+    this.render();
+    this.updateRequestsBadge();
+  }
+
+  // LocalStorage Helpers
+  loadProfessionals() {
+    try {
+      const stored = localStorage.getItem(this.storageKeyPros);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (e) {
+      console.error("Failed to read pros from localStorage", e);
+    }
+    this.saveProfessionals(DEFAULT_PROFESSIONALS);
+    return JSON.parse(JSON.stringify(DEFAULT_PROFESSIONALS));
+  }
+
+  saveProfessionals(pros) {
+    try {
+      localStorage.setItem(this.storageKeyPros, JSON.stringify(pros));
+    } catch (e) {
+      console.error("Failed to save pros to localStorage", e);
+    }
+  }
+
+  loadRequests() {
+    try {
+      const stored = localStorage.getItem(this.storageKeyRequests);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (e) {
+      console.error("Failed to read requests from localStorage", e);
+    }
+    return [];
+  }
+
+  saveRequests(reqs) {
+    try {
+      localStorage.setItem(this.storageKeyRequests, JSON.stringify(reqs));
+    } catch (e) {
+      console.error("Failed to save requests to localStorage", e);
+    }
+  }
+
+  resetDemoData() {
+    if (confirm("Reset demo data? This will restore default professionals and clear request history.")) {
+      localStorage.removeItem(this.storageKeyPros);
+      localStorage.removeItem(this.storageKeyRequests);
+      this.professionals = JSON.parse(JSON.stringify(DEFAULT_PROFESSIONALS));
+      this.requests = [];
+      this.currentCategory = "all";
+      this.searchQuery = "";
+      this.filterDistance = "all";
+      this.filterRating = "all";
+      this.filterJobs = "all";
+      this.sortBy = "nearest";
+      
+      const searchInput = document.getElementById("searchInput");
+      if (searchInput) searchInput.value = "";
+      
+      this.render();
+      this.updateRequestsBadge();
+      this.showToast("Demo data successfully reset to clean defaults!", "info");
+    }
+  }
+
+  // DOM Elements Initializer
+  initElements() {
+    this.directoryGrid = document.getElementById("directoryGrid");
+    this.resultsCount = document.getElementById("resultsCount");
+    this.searchInput = document.getElementById("searchInput");
+    this.searchClearBtn = document.getElementById("searchClearBtn");
+    this.categoryChips = document.querySelectorAll(".category-chip");
+    
+    this.distanceFilter = document.getElementById("distanceFilter");
+    this.ratingFilter = document.getElementById("ratingFilter");
+    this.jobsFilter = document.getElementById("jobsFilter");
+    this.sortFilter = document.getElementById("sortFilter");
+    this.resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    
+    // Modals
+    this.directRequestModal = document.getElementById("directRequestModal");
+    this.broadcastRequestModal = document.getElementById("broadcastRequestModal");
+    this.reviewsModal = document.getElementById("reviewsModal");
+    this.requestsDrawer = document.getElementById("requestsDrawer");
+    
+    // Star Rating Picker
+    this.starPicker = document.getElementById("starPicker");
+    this.reviewStarsCountInput = document.getElementById("reviewRatingValue");
+  }
+
+  // Event Listeners
+  bindEvents() {
+    // Search input
+    if (this.searchInput) {
+      this.searchInput.addEventListener("input", (e) => {
+        this.searchQuery = e.target.value.trim().toLowerCase();
+        if (this.searchClearBtn) {
+          this.searchClearBtn.style.display = this.searchQuery ? "flex" : "none";
+        }
+        this.render();
+      });
+    }
+
+    if (this.searchClearBtn) {
+      this.searchClearBtn.addEventListener("click", () => {
+        this.searchInput.value = "";
+        this.searchQuery = "";
+        this.searchClearBtn.style.display = "none";
+        this.searchInput.focus();
+        this.render();
+      });
+    }
+
+    // Category chips
+    this.categoryChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        const cat = chip.dataset.category;
+        this.setCategory(cat);
+      });
+    });
+
+    // Filters & Sorting selects
+    if (this.distanceFilter) {
+      this.distanceFilter.addEventListener("change", (e) => {
+        this.filterDistance = e.target.value;
+        this.render();
+      });
+    }
+    if (this.ratingFilter) {
+      this.ratingFilter.addEventListener("change", (e) => {
+        this.filterRating = e.target.value;
+        this.render();
+      });
+    }
+    if (this.jobsFilter) {
+      this.jobsFilter.addEventListener("change", (e) => {
+        this.filterJobs = e.target.value;
+        this.render();
+      });
+    }
+    if (this.sortFilter) {
+      this.sortFilter.addEventListener("change", (e) => {
+        this.sortBy = e.target.value;
+        this.render();
+      });
+    }
+
+    if (this.resetFiltersBtn) {
+      this.resetFiltersBtn.addEventListener("click", () => {
+        this.clearAllFilters();
+      });
+    }
+
+    // Header buttons
+    const btnBroadcastHeader = document.getElementById("btnBroadcastHeader");
+    if (btnBroadcastHeader) {
+      btnBroadcastHeader.addEventListener("click", () => this.openBroadcastModal());
+    }
+
+    const btnViewRequests = document.getElementById("btnViewRequests");
+    if (btnViewRequests) {
+      btnViewRequests.addEventListener("click", () => this.openRequestsDrawer());
+    }
+
+    const btnResetDemo = document.getElementById("btnResetDemo");
+    if (btnResetDemo) {
+      btnResetDemo.addEventListener("click", () => this.resetDemoData());
+    }
+
+    // Modal Close buttons
+    document.querySelectorAll("[data-close-modal]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        this.closeAllModals();
+      });
+    });
+
+    // Close on backdrop click
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) {
+          this.closeAllModals();
+        }
+      });
+    });
+
+    // Forms
+    const directRequestForm = document.getElementById("directRequestForm");
+    if (directRequestForm) {
+      directRequestForm.addEventListener("submit", (e) => this.handleDirectRequestSubmit(e));
+    }
+
+    const broadcastRequestForm = document.getElementById("broadcastRequestForm");
+    if (broadcastRequestForm) {
+      broadcastRequestForm.addEventListener("submit", (e) => this.handleBroadcastRequestSubmit(e));
+    }
+
+    const addReviewForm = document.getElementById("addReviewForm");
+    if (addReviewForm) {
+      addReviewForm.addEventListener("submit", (e) => this.handleAddReviewSubmit(e));
+    }
+
+    // Star picker events
+    if (this.starPicker) {
+      const stars = this.starPicker.querySelectorAll(".star");
+      stars.forEach(star => {
+        star.addEventListener("click", () => {
+          const val = parseInt(star.dataset.val, 10);
+          this.activeReviewRating = val;
+          this.updateStarPickerUI(val);
+        });
+        star.addEventListener("mouseenter", () => {
+          const val = parseInt(star.dataset.val, 10);
+          this.highlightStars(val);
+        });
+      });
+      this.starPicker.addEventListener("mouseleave", () => {
+        this.updateStarPickerUI(this.activeReviewRating);
+      });
+    }
+  }
+
+  setCategory(cat) {
+    this.currentCategory = cat;
+    this.categoryChips.forEach(c => {
+      if (c.dataset.category === cat) {
+        c.classList.add("active");
+      } else {
+        c.classList.remove("active");
+      }
+    });
+    this.render();
+  }
+
+  clearAllFilters() {
+    this.searchQuery = "";
+    if (this.searchInput) this.searchInput.value = "";
+    if (this.searchClearBtn) this.searchClearBtn.style.display = "none";
+    this.currentCategory = "all";
+    this.filterDistance = "all";
+    this.filterRating = "all";
+    this.filterJobs = "all";
+    this.sortBy = "nearest";
+
+    if (this.distanceFilter) this.distanceFilter.value = "all";
+    if (this.ratingFilter) this.ratingFilter.value = "all";
+    if (this.jobsFilter) this.jobsFilter.value = "all";
+    if (this.sortFilter) this.sortFilter.value = "nearest";
+
+    this.categoryChips.forEach(c => {
+      c.classList.toggle("active", c.dataset.category === "all");
+    });
+
+    this.render();
+  }
+
+  // Filter & Sort Logic
+  getFilteredProfessionals() {
+    return this.professionals.filter(pro => {
+      // Category filter
+      if (this.currentCategory !== "all" && pro.trade !== this.currentCategory) {
+        return false;
+      }
+
+      // Search keyword filter
+      if (this.searchQuery) {
+        const query = this.searchQuery;
+        const matchesTrade = pro.trade.toLowerCase().includes(query) || pro.tradeLabel.toLowerCase().includes(query);
+        const matchesName = pro.name.toLowerCase().includes(query);
+        const matchesLocality = pro.locality.toLowerCase().includes(query);
+        const matchesSpecialty = pro.specialties.some(s => s.toLowerCase().includes(query));
+        if (!matchesTrade && !matchesName && !matchesLocality && !matchesSpecialty) {
+          return false;
+        }
+      }
+
+      // Distance filter
+      if (this.filterDistance !== "all") {
+        const maxDist = parseFloat(this.filterDistance);
+        if (pro.distanceKm > maxDist) return false;
+      }
+
+      // Rating filter
+      if (this.filterRating !== "all") {
+        const minRating = parseFloat(this.filterRating);
+        if (pro.rating < minRating) return false;
+      }
+
+      // Completed jobs filter
+      if (this.filterJobs !== "all") {
+        const minJobs = parseInt(this.filterJobs, 10);
+        if (pro.jobsCompleted < minJobs) return false;
+      }
+
+      return true;
+    }).sort((a, b) => {
+      if (this.sortBy === "nearest") {
+        return a.distanceKm - b.distanceKm;
+      } else if (this.sortBy === "rating") {
+        return b.rating - a.rating;
+      } else if (this.sortBy === "jobs") {
+        return b.jobsCompleted - a.jobsCompleted;
+      } else if (this.sortBy === "price_asc") {
+        return a.priceAmount - b.priceAmount;
+      }
+      return 0;
+    });
+  }
+
+  // Render Directory
+  render() {
+    const list = this.getFilteredProfessionals();
+
+    // Update Counts & Category Chip badges
+    if (this.resultsCount) {
+      const catLabel = this.currentCategory === "all" ? "Everyday Utility" : this.currentCategory.toUpperCase();
+      this.resultsCount.innerHTML = `Showing <span>${list.length}</span> Verified ${catLabel} Professionals`;
+    }
+
+    this.updateCategoryChipCounts();
+
+    if (!this.directoryGrid) return;
+
+    if (list.length === 0) {
+      this.directoryGrid.innerHTML = `
+        <div class="empty-directory">
+          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+          <h3 class="empty-title">No professionals found matching your filters</h3>
+          <p class="empty-desc">Try resetting your filters or widening your distance and rating criteria.</p>
+          <button class="btn btn-primary btn-sm" onclick="window.app.clearAllFilters()">
+            Reset All Filters
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    this.directoryGrid.innerHTML = list.map(pro => this.renderProCard(pro)).join("");
+
+    // Attach dynamic click events to buttons on newly rendered cards
+    this.directoryGrid.querySelectorAll("[data-action='view-reviews']").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const proId = btn.dataset.proId;
+        this.openReviewsModal(proId);
+      });
+    });
+
+    this.directoryGrid.querySelectorAll("[data-action='request-pro']").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const proId = btn.dataset.proId;
+        this.openDirectRequestModal(proId);
+      });
+    });
+  }
+
+  updateCategoryChipCounts() {
+    const counts = {
+      all: this.professionals.length,
+      plumber: 0,
+      electrician: 0,
+      carpenter: 0,
+      painter: 0,
+      tailor: 0,
+      gardener: 0
+    };
+
+    this.professionals.forEach(p => {
+      if (counts[p.trade] !== undefined) {
+        counts[p.trade]++;
+      }
+    });
+
+    this.categoryChips.forEach(chip => {
+      const cat = chip.dataset.category;
+      const countSpan = chip.querySelector(".chip-count");
+      if (countSpan && counts[cat] !== undefined) {
+        countSpan.textContent = counts[cat];
+      }
+    });
+  }
+
+  renderProCard(pro) {
+    const specialtiesHtml = pro.specialties.slice(0, 3).map(s => 
+      `<span class="specialty-pill">${s}</span>`
+    ).join("");
+
+    return `
+      <div class="pro-card" data-pro-id="${pro.id}">
+        <div class="pro-card-header">
+          <div class="pro-avatar" style="background-color: ${pro.avatarBg}">
+            ${pro.initials}
+            <span class="pro-avatar-online" title="Ready to dispatch"></span>
+          </div>
+          <div class="pro-info">
+            <div class="pro-name-row">
+              <h3 class="pro-name" title="${pro.name}">${pro.name}</h3>
+              <span class="badge-verified" title="Identity & Skill Verified">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="m9 12 2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+                </svg>
+              </span>
+            </div>
+            <span class="pro-trade-tag trade-${pro.trade}">${pro.tradeLabel}</span>
+            <div class="pro-locality">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              ${pro.locality} • <strong>${pro.distanceKm} km away</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="pro-metrics-bar">
+          <div class="metric-item">
+            <span class="metric-value rating">★ ${pro.rating.toFixed(1)}</span>
+            <span class="metric-label">${pro.ratingCount} reviews</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">${pro.jobsCompleted}+</span>
+            <span class="metric-label">Jobs Done</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" style="font-size: 0.8rem; font-weight: 700; color: #16a34a;">
+              ${pro.responseTime.replace('⚡ ', '')}
+            </span>
+            <span class="metric-label">Speed</span>
+          </div>
+        </div>
+
+        <div class="specialties-list">
+          ${specialtiesHtml}
+        </div>
+
+        <div class="pro-card-footer">
+          <div class="pricing-preview">
+            <span class="price-indicator">${pro.basePrice}</span>
+            <span class="price-sub">Transparent billing</span>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-secondary btn-sm" data-action="view-reviews" data-pro-id="${pro.id}">
+              Reviews (${pro.reviews.length})
+            </button>
+            <button class="btn btn-primary btn-sm" data-action="request-pro" data-pro-id="${pro.id}">
+              Request Pro
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Direct Request Modal
+  openDirectRequestModal(proId) {
+    const pro = this.professionals.find(p => p.id === proId);
+    if (!pro) return;
+
+    this.activeDirectRequestPro = pro;
+
+    const modalProName = document.getElementById("directProName");
+    const modalProTrade = document.getElementById("directProTrade");
+    const modalProRate = document.getElementById("directProRate");
+    const modalProDistance = document.getElementById("directProDistance");
+
+    if (modalProName) modalProName.textContent = pro.name;
+    if (modalProTrade) modalProTrade.textContent = pro.tradeLabel;
+    if (modalProRate) modalProRate.textContent = pro.basePrice;
+    if (modalProDistance) modalProDistance.textContent = `${pro.distanceKm} km away (${pro.locality})`;
+
+    if (this.directRequestModal) {
+      this.directRequestModal.classList.add("open");
+    }
+  }
+
+  handleDirectRequestSubmit(e) {
+    e.preventDefault();
+    if (!this.activeDirectRequestPro) return;
+
+    const pro = this.activeDirectRequestPro;
+    const desc = document.getElementById("directReqDescription").value.trim();
+    const address = document.getElementById("directReqAddress").value.trim();
+    const slot = document.getElementById("directReqSlot").value;
+    const phone = document.getElementById("directReqPhone").value.trim();
+
+    if (!desc || !address) {
+      alert("Please enter problem description and service address.");
+      return;
+    }
+
+    const newRequest = {
+      id: "req-" + Date.now(),
+      type: "direct",
+      targetProId: pro.id,
+      trade: pro.trade,
+      tradeLabel: pro.tradeLabel,
+      description: desc,
+      address: address,
+      slot: slot,
+      phone: phone || "9876543210",
+      createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      status: "Notified",
+      notifiedPros: [
+        {
+          id: pro.id,
+          name: pro.name,
+          trade: pro.tradeLabel,
+          distanceKm: pro.distanceKm,
+          status: "Notified", // Notified -> Viewing -> Responded -> Accepted
+          statusMsg: "Alert sent to provider app"
+        }
+      ]
+    };
+
+    this.requests.unshift(newRequest);
+    this.saveRequests(this.requests);
+    this.updateRequestsBadge();
+
+    this.closeAllModals();
+    e.target.reset();
+
+    this.showToast(`Request sent to ${pro.name}! Live dispatch tracker opened.`, "success");
+    this.openRequestsDrawer();
+
+    // Start live simulated provider response lifecycle
+    this.simulateProviderLifecycle(newRequest.id, [pro.id]);
+  }
+
+  // Broadcast Request Modal
+  openBroadcastModal() {
+    if (this.broadcastRequestModal) {
+      this.broadcastRequestModal.classList.add("open");
+    }
+  }
+
+  handleBroadcastRequestSubmit(e) {
+    e.preventDefault();
+    const trade = document.getElementById("broadcastTrade").value;
+    const desc = document.getElementById("broadcastDesc").value.trim();
+    const address = document.getElementById("broadcastAddress").value.trim();
+    const slot = document.getElementById("broadcastSlot").value;
+    const maxRadius = parseFloat(document.getElementById("broadcastRadius").value);
+
+    if (!desc || !address) {
+      alert("Please provide the requirement details and address.");
+      return;
+    }
+
+    // Find nearby professionals for this trade
+    const matchingPros = this.professionals.filter(p => p.trade === trade && p.distanceKm <= maxRadius);
+
+    if (matchingPros.length === 0) {
+      alert(`No registered ${trade}s found within ${maxRadius} km. Please select a larger radius.`);
+      return;
+    }
+
+    const tradeLabels = {
+      plumber: "Plumber",
+      electrician: "Electrician",
+      carpenter: "Carpenter",
+      painter: "Painter",
+      tailor: "Tailor",
+      gardener: "Gardener"
+    };
+
+    const newRequest = {
+      id: "req-bc-" + Date.now(),
+      type: "broadcast",
+      trade: trade,
+      tradeLabel: tradeLabels[trade] || trade,
+      description: desc,
+      address: address,
+      slot: slot,
+      createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      status: "Broadcast Dispatched",
+      notifiedPros: matchingPros.map(p => ({
+        id: p.id,
+        name: p.name,
+        trade: p.tradeLabel,
+        distanceKm: p.distanceKm,
+        status: "Notified",
+        statusMsg: `Alert beamed (${p.distanceKm} km away)`
+      }))
+    };
+
+    this.requests.unshift(newRequest);
+    this.saveRequests(this.requests);
+    this.updateRequestsBadge();
+
+    this.closeAllModals();
+    e.target.reset();
+
+    this.showToast(`⚡ Broadcasted to ${matchingPros.length} nearby ${tradeLabels[trade]}s!`, "success");
+    this.openRequestsDrawer();
+
+    // Simulate provider responses
+    this.simulateProviderLifecycle(newRequest.id, matchingPros.map(p => p.id));
+  }
+
+  // Real-Time Notification & Provider Response Simulation
+  simulateProviderLifecycle(requestId, proIds) {
+    // Stage 1: Provider opens alert (2 seconds)
+    setTimeout(() => {
+      const req = this.requests.find(r => r.id === requestId);
+      if (!req || req.status === "Cancelled") return;
+
+      if (req.notifiedPros.length > 0) {
+        req.notifiedPros[0].status = "Viewing";
+        req.notifiedPros[0].statusMsg = "Opened alert & inspecting job details";
+        req.status = "Provider Viewing";
+        this.saveRequests(this.requests);
+        this.renderRequestsList();
+        this.showToast(`${req.notifiedPros[0].name} is viewing your service request.`, "info");
+      }
+    }, 2500);
+
+    // Stage 2: Provider responds / accepts (5.5 seconds)
+    setTimeout(() => {
+      const req = this.requests.find(r => r.id === requestId);
+      if (!req || req.status === "Cancelled") return;
+
+      if (req.notifiedPros.length > 0) {
+        const respondingPro = req.notifiedPros[0];
+        respondingPro.status = "Responded";
+        respondingPro.statusMsg = `Responded: "I'm available and 10 mins away!"`;
+        req.status = "Provider Responded";
+        this.saveRequests(this.requests);
+        this.renderRequestsList();
+        this.showToast(`⚡ ${respondingPro.name} responded: Available to visit!`, "success");
+      }
+    }, 5500);
+
+    // Stage 3: Auto-confirmation / Locked Dispatch (9 seconds)
+    setTimeout(() => {
+      const req = this.requests.find(r => r.id === requestId);
+      if (!req || req.status === "Cancelled") return;
+
+      if (req.notifiedPros.length > 0) {
+        const pro = req.notifiedPros[0];
+        pro.status = "Accepted";
+        pro.statusMsg = "Confirmed visit • En route with toolkit";
+        req.status = "Confirmed & En Route";
+        this.saveRequests(this.requests);
+        this.renderRequestsList();
+        this.showToast(`🎉 Job Confirmed! ${pro.name} is on the way.`, "success");
+      }
+    }, 9000);
+  }
+
+  // Customer Reviews Modal & Dynamic Recalculation
+  openReviewsModal(proId) {
+    const pro = this.professionals.find(p => p.id === proId);
+    if (!pro) return;
+
+    this.activeReviewTargetProId = proId;
+    this.activeReviewRating = 5;
+    this.updateStarPickerUI(5);
+
+    const proNameElem = document.getElementById("reviewModalProName");
+    const proRatingElem = document.getElementById("reviewModalProRating");
+    const proCountElem = document.getElementById("reviewModalProCount");
+
+    if (proNameElem) proNameElem.textContent = pro.name;
+    if (proRatingElem) proRatingElem.textContent = `★ ${pro.rating.toFixed(1)}`;
+    if (proCountElem) proCountElem.textContent = `Based on ${pro.reviews.length} customer reviews`;
+
+    this.renderReviewsList(pro);
+
+    if (this.reviewsModal) {
+      this.reviewsModal.classList.add("open");
+    }
+  }
+
+  renderReviewsList(pro) {
+    const listContainer = document.getElementById("reviewsModalList");
+    if (!listContainer) return;
+
+    if (!pro.reviews || pro.reviews.length === 0) {
+      listContainer.innerHTML = `<p style="color: #64748b; font-size: 0.9rem; padding: 12px 0;">No reviews yet. Be the first to share your experience!</p>`;
+      return;
+    }
+
+    listContainer.innerHTML = pro.reviews.map(r => `
+      <div class="review-item">
+        <div class="review-header">
+          <span class="review-author">${r.author}</span>
+          <span class="review-date">${r.date}</span>
+        </div>
+        <div class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)} • <small style="color: #64748b; font-weight: 600;">${r.serviceType || 'General Service'}</small></div>
+        <p class="review-text">${r.text}</p>
+      </div>
+    `).join("");
+  }
+
+  highlightStars(val) {
+    if (!this.starPicker) return;
+    const stars = this.starPicker.querySelectorAll(".star");
+    stars.forEach(s => {
+      const sVal = parseInt(s.dataset.val, 10);
+      s.classList.toggle("hover", sVal <= val);
+    });
+  }
+
+  updateStarPickerUI(val) {
+    if (!this.starPicker) return;
+    const stars = this.starPicker.querySelectorAll(".star");
+    stars.forEach(s => {
+      const sVal = parseInt(s.dataset.val, 10);
+      s.classList.toggle("active", sVal <= val);
+      s.classList.remove("hover");
+    });
+    if (this.reviewStarsCountInput) {
+      this.reviewStarsCountInput.value = val;
+    }
+  }
+
+  handleAddReviewSubmit(e) {
+    e.preventDefault();
+    if (!this.activeReviewTargetProId) return;
+
+    const pro = this.professionals.find(p => p.id === this.activeReviewTargetProId);
+    if (!pro) return;
+
+    const name = document.getElementById("reviewAuthorName").value.trim() || "Verified Resident";
+    const serviceType = document.getElementById("reviewServiceType").value.trim() || pro.tradeLabel + " Service";
+    const text = document.getElementById("reviewComment").value.trim();
+
+    if (!text) {
+      alert("Please write a few words about your experience.");
+      return;
+    }
+
+    const newReview = {
+      id: "rev-" + Date.now(),
+      author: name,
+      rating: this.activeReviewRating,
+      date: "Just now",
+      text: text,
+      serviceType: serviceType
+    };
+
+    pro.reviews.unshift(newReview);
+    pro.ratingCount += 1;
+    pro.jobsCompleted += 1;
+
+    // Recalculate average rating
+    const totalStars = pro.reviews.reduce((sum, r) => sum + r.rating, 0);
+    pro.rating = parseFloat((totalStars / pro.reviews.length).toFixed(1));
+
+    // Persist
+    this.saveProfessionals(this.professionals);
+
+    // Refresh UIs
+    this.renderReviewsList(pro);
+    const proRatingElem = document.getElementById("reviewModalProRating");
+    const proCountElem = document.getElementById("reviewModalProCount");
+    if (proRatingElem) proRatingElem.textContent = `★ ${pro.rating.toFixed(1)}`;
+    if (proCountElem) proCountElem.textContent = `Based on ${pro.reviews.length} customer reviews`;
+
+    this.render(); // update background card
+    e.target.reset();
+    this.updateStarPickerUI(5);
+    this.showToast(`Review published live! Updated ${pro.name}'s rating to ★ ${pro.rating}`, "success");
+  }
+
+  // Live Requests Drawer / Panel
+  openRequestsDrawer() {
+    this.renderRequestsList();
+    if (this.requestsDrawer) {
+      this.requestsDrawer.classList.add("open");
+    }
+  }
+
+  renderRequestsList() {
+    const container = document.getElementById("requestsListContainer");
+    if (!container) return;
+
+    if (this.requests.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 36px 12px; color: #64748b;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 12px; color: #94a3b8;">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">No Service Requests Yet</h4>
+          <p style="font-size: 0.85rem;">Click "Request Pro" on any card or use "⚡ Quick Broadcast Request" to raise a job requirement.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = this.requests.map(req => {
+      let statusClass = "status-notified";
+      if (req.status.includes("Viewing")) statusClass = "status-viewing";
+      if (req.status.includes("Responded")) statusClass = "status-responded";
+      if (req.status.includes("Confirmed") || req.status.includes("Accepted")) statusClass = "status-accepted";
+      if (req.status === "Cancelled") statusClass = "status-cancelled";
+
+      const notifiedRows = req.notifiedPros.map(p => {
+        let pStatusBadge = "background: #fef3c7; color: #d97706;";
+        if (p.status === "Viewing") pStatusBadge = "background: #e0f2fe; color: #0284c7;";
+        if (p.status === "Responded") pStatusBadge = "background: #f3e8ff; color: #7c3aed;";
+        if (p.status === "Accepted") pStatusBadge = "background: #dcfce7; color: #16a34a;";
+
+        return `
+          <div class="pro-notification-row">
+            <div>
+              <span class="pro-notification-name">${p.name}</span>
+              <span style="font-size: 0.72rem; color: #64748b;"> • ${p.distanceKm} km away</span>
+              <div style="font-size: 0.75rem; color: #475569; margin-top: 2px;">${p.statusMsg}</div>
+            </div>
+            <span class="pro-notification-state" style="${pStatusBadge} padding: 2px 8px; border-radius: 9999px; font-size: 0.72rem;">
+              ● ${p.status}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="request-card">
+          <div class="request-card-header">
+            <div>
+              <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary);">
+                ${req.type === 'broadcast' ? '⚡ Broadcast Dispatch' : 'Direct Request'}
+              </span>
+              <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a;">${req.tradeLabel} Service</h4>
+              <span style="font-size: 0.78rem; color: #64748b;">Requested at ${req.createdAt} • Slot: ${req.slot}</span>
+            </div>
+            <span class="request-status-pill ${statusClass}">${req.status}</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #334155; margin-bottom: 8px;"><strong>Issue:</strong> ${req.description}</p>
+          <p style="font-size: 0.8rem; color: #64748b;"><strong>Address:</strong> ${req.address}</p>
+
+          <div class="pro-notification-status-list">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #475569;">
+              <span>Providers Notified (${req.notifiedPros.length})</span>
+              <span style="color: #16a34a;">● Live Dispatch Feed</span>
+            </div>
+            ${notifiedRows}
+          </div>
+
+          ${req.status !== "Cancelled" && !req.status.includes("Confirmed") ? `
+            <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+              <button class="btn btn-secondary btn-sm" onclick="window.app.cancelRequest('${req.id}')" style="color: #e11d48; font-size: 0.75rem;">
+                Cancel Request
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join("");
+  }
+
+  cancelRequest(id) {
+    const req = this.requests.find(r => r.id === id);
+    if (!req) return;
+    req.status = "Cancelled";
+    req.notifiedPros.forEach(p => {
+      p.status = "Cancelled";
+      p.statusMsg = "Cancelled by user";
+    });
+    this.saveRequests(this.requests);
+    this.renderRequestsList();
+    this.updateRequestsBadge();
+    this.showToast("Service request cancelled.", "info");
+  }
+
+  updateRequestsBadge() {
+    const badge = document.getElementById("requestCountBadge");
+    if (badge) {
+      const activeCount = this.requests.filter(r => r.status !== "Cancelled").length;
+      badge.textContent = activeCount;
+      badge.style.display = activeCount > 0 ? "flex" : "none";
+    }
+  }
+
+  closeAllModals() {
+    document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  }
+
+  // Toast System
+  showToast(message, type = "info") {
+    const container = document.getElementById("toastContainer");
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        ${type === 'success' ? '<polyline points="20 6 9 17 4 12"></polyline>' : '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>'}
+      </svg>
+      <span>${message}</span>
+    `;
+
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(100%)";
+      toast.style.transition = "all 0.3s ease";
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  }
+}
+
+// Global Startup
+window.addEventListener("DOMContentLoaded", () => {
+  window.app = new UtilityApp();
+});

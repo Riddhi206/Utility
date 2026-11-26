@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utility — Fast Local Home & Utility Repair Marketplace</title>
+  <meta name="description" content="Quick-dispatch marketplace for trusted local everyday fixing and maintenance professionals: Tailor, Plumber, Electrician, Painter, Carpenter, and Gardener.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-wrapper" onclick="window.app.clearAllFilters(); return false;">
+        <div class="brand-logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">Utility</span>
+        </div>
+        <span class="brand-tagline-badge">Instant Dispatch</span>
+      </a>
+
+      <div class="header-center">
+        <div class="location-indicator" title="Your service location">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span>Indiranagar &middot; 5 km Radius</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnBroadcastHeader" class="btn btn-accent btn-sm" title="Broadcast job to all nearby trade pros">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+            <circle cx="12" cy="12" r="2"/>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+          </svg>
+          <span>Raise a Request</span>
+        </button>
+
+        <button id="btnViewRequests" class="btn btn-secondary btn-sm btn-icon-badge" title="View active requests & real-time dispatch status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            <path d="m9 14 2 2 4-4"/>
+          </svg>
+          <span>My Requests</span>
+          <span id="requestCountBadge" class="badge-count" style="display: none;">0</span>
+        </button>
+
+        <button id="btnResetDemo" class="btn btn-secondary btn-sm" title="Reset sample data & request logs">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Search & Instant Trade Chips -->
+  <section class="hero-section">
+    <div class="container hero-content">
+      <div class="hero-trust-pill">
+        <span class="hero-trust-dot"></span>
+        <span>Zepto-Fast Local Dispatch &middot; Verified Maintenance Pros</span>
+      </div>
+
+      <h1 class="hero-title">
+        Everyday Fixes, Dispatched in <span>Minutes.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Connect directly with top-rated local plumbers, electricians, carpenters, painters, tailors, and gardeners right around your street.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="search-bar-container">
+        <div class="search-input-wrapper">
+          <span class="search-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+          </span>
+          <input 
+            type="text" 
+            id="searchInput" 
+            class="search-input" 
+            placeholder="Search trade (e.g. plumber, electrician), name, or repair specialty..." 
+            autocomplete="off"
+          />
+          <button id="searchClearBtn" class="search-clear-btn" title="Clear search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+          <button class="btn btn-primary search-submit-btn" onclick="document.getElementById('searchInput').focus();">
+            Find Pro
+          </button>
+        </div>
+
+        <!-- Quick Category Chips -->
+        <div class="category-chips-wrapper">
+          <button class="category-chip active" data-category="all">
+            <span class="chip-icon">⚡</span>
+            <span>All Pros</span>
+            <span class="chip-count">14</span>
+          </button>
+          <button class="category-chip" data-category="plumber">
+            <span class="chip-icon">🔧</span>
+            <span>Plumber</span>
+            <span class="chip-count">3</span>
+          </button>
+          <button class="category-chip" data-category="electrician">
+            <span class="chip-icon">⚡</span>
+            <span>Electrician</span>
+            <span class="chip-count">3</span>
+          </button>
+          <button class="category-chip" data-category="carpenter">
+            <span class="chip-icon">🪚</span>
+            <span>Carpenter</span>
+            <span class="chip-count">3</span>
+          </button>
+          <button class="category-chip" data-category="painter">
+            <span class="chip-icon">🎨</span>
+            <span>Painter</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="tailor">
+            <span class="chip-icon">🧵</span>
+            <span>Tailor</span>
+            <span class="chip-count">2</span>
+          </button>
+          <button class="category-chip" data-category="gardener">
+            <span class="chip-icon">🌿</span>
+            <span>Gardener</span>
+            <span class="chip-count">2</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Directory Area -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Live Broadcast Quick Dispatch Banner -->
+      <div class="live-dispatch-banner">
+        <div class="dispatch-left">
+          <div class="dispatch-pulse-ring">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <div class="dispatch-info">
+            <h4>Need Urgent Repair Right Now?</h4>
+            <p>Broadcast your issue to all registered nearby professionals and receive instant live quotes & responses.</p>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="window.app.openBroadcastModal();" style="background: white; color: #1e1b4b; border: none; font-weight: 700;">
+          ⚡ Quick Broadcast Alert
+        </button>
+      </div>
+
+      <!-- Filters & Sorting Card -->
+      <div class="toolbar-card">
+        <div class="toolbar-top">
+          <div id="resultsCount" class="results-count">
+            Showing <span>14</span> Verified Professionals
+          </div>
+          <button id="resetFiltersBtn" class="toolbar-reset-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            </svg>
+            Reset Filters
+          </button>
+        </div>
+
+        <div class="filters-row">
+          <!-- Distance Filter -->
+          <div class="filter-group">
+            <label class="filter-label" for="distanceFilter">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polygon points="12 6 12 12 16 14"/>
+              </svg>
+              Distance
+            </label>
+            <select id="distanceFilter" class="select-custom">
+              <option value="all">Any Distance</option>
+              <option value="2">Within 2 km (Walking distance)</option>
+              <option value="5">Within 5 km (Neighborhood)</option>
+              <option value="10">Within 10 km (City Zone)</option>
+            </select>
+          </div>
+
+          <!-- Star Rating Filter -->
+          <div class="filter-group">
+            <label class="filter-label" for="ratingFilter">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              Rating
+            </label>
+            <select id="ratingFilter" class="select-custom">
+              <option value="all">All Ratings</option>
+              <option value="4.8">Top Rated (4.8+ ★)</option>
+              <option value="4.5">High Rated (4.5+ ★)</option>
+              <option value="4.0">Good Rated (4.0+ ★)</option>
+            </select>
+          </div>
+
+          <!-- Completed Services Filter -->
+          <div class="filter-group">
+            <label class="filter-label" for="jobsFilter">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              Services Done
+            </label>
+            <select id="jobsFilter" class="select-custom">
+              <option value="all">All Experience Levels</option>
+              <option value="50">50+ Jobs Done</option>
+              <option value="100">100+ Jobs Done</option>
+              <option value="250">250+ Veteran Pros</option>
+            </select>
+          </div>
+
+          <!-- Sorting Filter -->
+          <div class="filter-group">
+            <label class="filter-label" for="sortFilter">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m3 16 4 4 4-4"/>
+                <path d="M7 20V4"/>
+                <path d="m21 8-4-4-4 4"/>
+                <path d="M17 4v16"/>
+              </svg>
+              Sort By
+            </label>
+            <select id="sortFilter" class="select-custom">
+              <option value="nearest">Nearest First</option>
+              <option value="rating">Highest Rated</option>
+              <option value="jobs">Most Experienced (Jobs Done)</option>
+              <option value="price_asc">Lowest Base Visit Fee</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Directory Grid -->
+      <div id="directoryGrid" class="directory-grid">
+        <!-- Rendered dynamically via app.js -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Direct Request Modal -->
+  <div id="directRequestModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <polyline points="16 11 18 13 22 9"/>
+          </svg>
+          Request Direct Pro
+        </h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="directRequestForm">
+        <div class="modal-body">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #64748b;" id="directProTrade">TRADE</div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;" id="directProName">Pro Name</div>
+            <div style="font-size: 0.82rem; color: #475569; margin-top: 2px;">
+              <span id="directProRate" style="font-weight: 700; color: #16a34a;">₹149 Base Visit</span> &middot; <span id="directProDistance">1.2 km away</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="directReqDescription">Describe the Issue or Job *</label>
+            <textarea id="directReqDescription" class="form-textarea" placeholder="E.g., Kitchen mixer tap leaking from pipe connector; need quick fix." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="directReqAddress">Service Address & Landmark *</label>
+            <input type="text" id="directReqAddress" class="form-input" placeholder="Flat 402, Green Glen Apartments, 12th Main Indiranagar" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label" for="directReqSlot">Preferred Slot</label>
+              <select id="directReqSlot" class="form-select">
+                <option value="Urgent ASAP (Within 20 mins)">⚡ Urgent ASAP (&le; 20 mins)</option>
+                <option value="Today (2:00 PM - 4:00 PM)">Today (2:00 PM - 4:00 PM)</option>
+                <option value="Today (5:00 PM - 7:00 PM)">Today (5:00 PM - 7:00 PM)</option>
+                <option value="Tomorrow Morning (9:00 AM - 12:00 PM)">Tomorrow (9:00 AM - 12:00 PM)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="directReqPhone">Contact Mobile</label>
+              <input type="tel" id="directReqPhone" class="form-input" placeholder="9876543210" value="9876543210">
+            </div>
+          </div>
+
+          <div class="form-hint">
+            🔒 Direct dispatch alerts the provider's device immediately with sound notification and live location tracking.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Dispatch Direct Alert</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Broadcast General Requirement Modal -->
+  <div id="broadcastRequestModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+            <circle cx="12" cy="12" r="2"/>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+          </svg>
+          Raise a Quick Broadcast Request
+        </h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <form id="broadcastRequestForm">
+        <div class="modal-body">
+          <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; color: #3730a3;">
+            ⚡ <strong>Instant Neighborhood Broadcast:</strong> We beam your job alert to all nearby matching professionals simultaneously. First to respond gets matched!
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label" for="broadcastTrade">Service Trade *</label>
+              <select id="broadcastTrade" class="form-select">
+                <option value="plumber">🔧 Plumber</option>
+                <option value="electrician">⚡ Electrician</option>
+                <option value="carpenter">🪚 Carpenter</option>
+                <option value="painter">🎨 Painter</option>
+                <option value="tailor">🧵 Tailor</option>
+                <option value="gardener">🌿 Gardener</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="broadcastRadius">Broadcast Radius</label>
+              <select id="broadcastRadius" class="form-select">
+                <option value="2">Within 2 km (&le; 10 min ETA)</option>
+                <option value="5" selected>Within 5 km (Standard)</option>
+                <option value="10">Within 10 km (Wider Reach)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="broadcastDesc">Job Requirement / Problem Details *</label>
+            <textarea id="broadcastDesc" class="form-textarea" placeholder="E.g., Main switch tripping repeatedly when AC is switched on. Need urgent inspection." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="broadcastAddress">Your Address & Landmark *</label>
+            <input type="text" id="broadcastAddress" class="form-input" placeholder="House 14, 5th Cross, Indiranagar Stage 1" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="broadcastSlot">Required Timing</label>
+            <select id="broadcastSlot" class="form-select">
+              <option value="Urgent (Next Available Pro)">⚡ Urgent (Next Available Pro)</option>
+              <option value="Within 1 Hour">Within 1 Hour</option>
+              <option value="Today Evening">Today Evening</option>
+              <option value="Tomorrow Flexible">Tomorrow Flexible</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-accent">⚡ Broadcast Alert Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reviews Modal -->
+  <div id="reviewsModal" class="modal-backdrop">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <span id="reviewModalProName">Professional</span> &mdash; Customer Reviews
+        </h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="reviews-layout-grid">
+          <!-- Left Column: Existing Reviews -->
+          <div class="reviews-col-left">
+            <div class="review-score-card">
+              <div>
+                <span id="reviewModalProRating" class="review-score-big">★ 4.9</span>
+                <div id="reviewModalProCount" class="review-score-count">Based on verified reviews</div>
+              </div>
+              <span class="badge-verified-residents">
+                100% Verified Customers
+              </span>
+            </div>
+
+            <div class="reviews-section-heading">Existing Reviews</div>
+            <div id="reviewsModalList" class="reviews-list">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Right Column: Write a Review Form -->
+          <div class="reviews-col-right">
+            <h4 class="write-review-title">Write a Review</h4>
+            <form id="addReviewForm" class="review-form">
+              <div class="form-group">
+                <label class="form-label">Your Rating *</label>
+                <div id="starPicker" class="star-rating-picker">
+                  <span class="star active" data-val="1">&#9733;</span>
+                  <span class="star active" data-val="2">&#9733;</span>
+                  <span class="star active" data-val="3">&#9733;</span>
+                  <span class="star active" data-val="4">&#9733;</span>
+                  <span class="star active" data-val="5">&#9733;</span>
+                </div>
+                <input type="hidden" id="reviewRatingValue" value="5">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reviewAuthorName">Your Name</label>
+                <input type="text" id="reviewAuthorName" class="form-input" placeholder="E.g., Arvind S.">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reviewServiceType">Service Performed</label>
+                <input type="text" id="reviewServiceType" class="form-input" placeholder="E.g., Tap Replacement">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reviewComment">Review Feedback *</label>
+                <textarea id="reviewComment" class="form-textarea" placeholder="Share details about punctuality, speed, and workmanship..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self: flex-start; margin-top: 4px;">
+                Post Live Review
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Requests Tracking Drawer / Modal -->
+  <div id="requestsDrawer" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          Active Requests & Dispatch Tracker
+        </h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="requestsListContainer" class="requests-tracker-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="footer-brand-title">Utility</span>
+          <p style="font-size: 0.85rem; max-width: 380px;">
+            The fast, transparent on-demand utility & home repair marketplace connecting homeowners with neighborhood craftspersons in seconds.
+          </p>
+        </div>
+
+        <div>
+          <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; color: #475569;">
+            Available Everyday Trades
+          </div>
+          <div class="footer-trades-list">
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('plumber'); return false;">🔧 Plumbers</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('electrician'); return false;">⚡ Electricians</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('carpenter'); return false;">🪚 Carpenters</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('painter'); return false;">🎨 Painters</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('tailor'); return false;">🧵 Tailors</a>
+            <a href="#" class="footer-trade-link" onclick="window.app.setCategory('gardener'); return false;">🌿 Gardeners</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Utility Home Marketplace Inc. Built for instant local reliability.</div>
+        <div style="display: flex; gap: 14px;">
+          <span>⚡ Zepto-inspired Dispatch</span>
+          <span>🛡️ 100% Identity Verified</span>
+          <span>⭐ Real Resident Reviews</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
