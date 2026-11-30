@@ -578,6 +578,7 @@ class UtilityApp {
     this.stagedBroadcastMedia = [];
     this.stagedProData = null;
     this.currentAuthRole = "customer";
+    this.pendingAction = null;
 
     this.initElements();
     this.bindEvents();
@@ -1042,9 +1043,21 @@ class UtilityApp {
     }
   }
 
-  openAuthModal(defaultRole = "customer") {
+  openAuthModal(defaultRole = "customer", intentMessage = null) {
     this.closeAllModals();
     this.switchAuthRole(defaultRole);
+
+    const banner = document.getElementById("authIntentBanner");
+    const bannerText = document.getElementById("authIntentText");
+    if (banner && bannerText) {
+      if (intentMessage) {
+        bannerText.textContent = intentMessage;
+        banner.style.display = "flex";
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
     if (this.authModal) {
       this.authModal.classList.add("open");
     }
@@ -1119,6 +1132,19 @@ class UtilityApp {
     this.updateUserHeaderUI();
     this.closeAllModals();
     this.showToast(`Welcome back, ${name}! Signed in as Customer.`, "success");
+
+    // Resume pending action if user was redirected before requesting
+    if (this.pendingAction) {
+      const pending = this.pendingAction;
+      this.pendingAction = null;
+      setTimeout(() => {
+        if (pending.type === "direct") {
+          this.openDirectRequestModal(pending.proId);
+        } else if (pending.type === "broadcast") {
+          this.openBroadcastModal();
+        }
+      }, 250);
+    }
   }
 
   handleProDetailsSubmit(e) {
@@ -1257,6 +1283,19 @@ class UtilityApp {
 
     this.showToast(`🛡️ Aadhaar Verified! Welcome, ${fullName}. Your profile is now live on Utility!`, "success");
     this.stagedProData = null;
+
+    // Resume pending action if any
+    if (this.pendingAction) {
+      const pending = this.pendingAction;
+      this.pendingAction = null;
+      setTimeout(() => {
+        if (pending.type === "direct") {
+          this.openDirectRequestModal(pending.proId);
+        } else if (pending.type === "broadcast") {
+          this.openBroadcastModal();
+        }
+      }, 250);
+    }
   }
 
   updateUserHeaderUI() {
@@ -1574,6 +1613,14 @@ class UtilityApp {
     const pro = this.professionals.find(p => p.id === proId);
     if (!pro) return;
 
+    // Authentication Guard: Redirect to Sign In / Sign Up if not authenticated
+    if (!this.currentUser) {
+      this.pendingAction = { type: "direct", proId: proId, proName: pro.name };
+      this.showToast(`Please sign in or register to request ${pro.name}.`, "info");
+      this.openAuthModal("customer", `Sign in or register to request ${pro.name}.`);
+      return;
+    }
+
     this.activeDirectRequestPro = pro;
     this.stagedDirectMedia = [];
     this.renderMediaPreviews(this.stagedDirectMedia, "directMediaPreviewList");
@@ -1587,6 +1634,12 @@ class UtilityApp {
     if (modalProTrade) modalProTrade.textContent = pro.tradeLabel;
     if (modalProRate) modalProRate.textContent = pro.basePrice;
     if (modalProDistance) modalProDistance.textContent = `${pro.distanceKm} km away (${pro.locality})`;
+
+    // Auto-fill user contact phone if available
+    const directPhoneInput = document.getElementById("directReqPhone");
+    if (directPhoneInput && this.currentUser && this.currentUser.mobile) {
+      directPhoneInput.value = this.currentUser.mobile;
+    }
 
     if (this.directRequestModal) {
       this.directRequestModal.classList.add("open");
@@ -1652,8 +1705,23 @@ class UtilityApp {
   }
 
   openBroadcastModal() {
+    // Authentication Guard: Redirect to Sign In / Sign Up if not authenticated
+    if (!this.currentUser) {
+      this.pendingAction = { type: "broadcast" };
+      this.showToast("Please sign in or register to raise a broadcast request.", "info");
+      this.openAuthModal("customer", "Sign in or register to broadcast your service requirement.");
+      return;
+    }
+
     this.stagedBroadcastMedia = [];
     this.renderMediaPreviews(this.stagedBroadcastMedia, "broadcastMediaPreviewList");
+
+    // Auto-fill user contact phone if available
+    const broadcastPhone = document.getElementById("broadcastPhone");
+    if (broadcastPhone && this.currentUser && this.currentUser.mobile) {
+      broadcastPhone.value = this.currentUser.mobile;
+    }
+
     if (this.broadcastRequestModal) {
       this.broadcastRequestModal.classList.add("open");
     }
@@ -1682,6 +1750,8 @@ class UtilityApp {
     const tradeObj = this.professionals.find(p => p.trade === trade);
     const tradeLabel = tradeObj ? tradeObj.tradeLabel : trade;
     const hasMedia = this.stagedBroadcastMedia.length > 0;
+    const phoneInput = document.getElementById("broadcastPhone");
+    const phone = phoneInput ? phoneInput.value.trim() : (this.currentUser ? this.currentUser.mobile : "9876543210");
 
     const newRequest = {
       id: "req-bc-" + Date.now(),
@@ -1691,6 +1761,7 @@ class UtilityApp {
       description: desc,
       address: address,
       slot: slot,
+      phone: phone,
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       status: "Broadcast Dispatched",
       mediaAttachments: [...this.stagedBroadcastMedia],
@@ -1781,6 +1852,12 @@ class UtilityApp {
     if (proNameElem) proNameElem.textContent = pro.name;
     if (proRatingElem) proRatingElem.textContent = `★ ${pro.rating.toFixed(1)}`;
     if (proCountElem) proCountElem.textContent = `Based on ${pro.reviews.length} customer reviews`;
+
+    // Pre-fill reviewer name if logged in
+    const authorInput = document.getElementById("reviewAuthorName");
+    if (authorInput && this.currentUser && this.currentUser.name) {
+      authorInput.value = this.currentUser.name;
+    }
 
     this.renderReviewsList(pro);
 
