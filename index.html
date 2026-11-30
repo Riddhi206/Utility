@@ -53,12 +53,12 @@
             <div class="user-dropdown-menu" id="userDropdownMenu" style="display: none;">
               <div class="user-dropdown-info" id="userDropdownInfo">Signed in as ...</div>
               <div style="padding: 8px 10px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between;">
-                <span style="font-size: 0.78rem; color: #64748b;">Utility Coins</span>
-                <span style="font-weight: 700; color: #b45309; font-size: 0.85rem;" id="dropdownWalletCoins">🪙 0</span>
+                <span style="font-size: 0.78rem; color: #64748b;">Utility Credits</span>
+                <span style="font-weight: 700; color: #b45309; font-size: 0.85rem;" id="dropdownWalletCoins">₹0 Credits</span>
               </div>
               <button class="user-dropdown-item" id="btnOpenWalletFromDropdown" style="color: #2563eb;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                My Utility Wallet
+                Utility Credits Wallet
               </button>
               <button class="user-dropdown-item" id="btnLogout">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -68,11 +68,11 @@
           </div>
         </div>
 
-        <!-- Wallet Coins Header Pill -->
-        <button id="btnWalletHeader" class="btn-wallet-header" title="View Utility Coin Balance & Platform Wallet" style="display: none;">
-          <span>🪙</span>
+        <!-- Wallet Credits Header Pill -->
+        <button id="btnWalletHeader" class="btn-wallet-header" title="View Utility Credits &amp; Balance" style="display: none;">
+          <span style="font-size: 0.9rem; font-weight: 800; color: #b45309;">₹</span>
           <span id="headerWalletCoins">0</span>
-          <span style="font-size: 0.72rem; opacity: 0.85;">Coins</span>
+          <span style="font-size: 0.72rem; opacity: 0.85;">Credits</span>
         </button>
 
         <button id="btnBroadcastHeader" class="btn btn-accent btn-sm" title="Broadcast job to all nearby trade pros">
@@ -410,13 +410,51 @@
             </div>
           </div>
 
+          <!-- Transparent Pricing & Booking Fee Schedule -->
+          <div class="booking-pricing-card">
+            <div class="pricing-card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              Pricing &amp; Payment Schedule
+            </div>
+            
+            <div class="pricing-split-grid">
+              <div class="split-col due-now">
+                <span class="split-tag now">1. Payable Now</span>
+                <div class="split-amount" id="directBookingFeeDisplay">₹49</div>
+                <div class="split-label">Platform Booking Fee</div>
+                <div class="split-note">Payable before booking to dispatch pro</div>
+              </div>
+
+              <div class="split-col due-later">
+                <span class="split-tag later">2. Payable After Work</span>
+                <div class="split-amount" id="directServiceRangeDisplay">₹149 &ndash; ₹399</div>
+                <div class="split-label">Estimated Service Range</div>
+                <div class="split-note">Payable directly after task completion</div>
+              </div>
+            </div>
+
+            <!-- Utility Credits Redemption -->
+            <div class="credit-redemption-box" id="directCreditRedemptionBox">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label class="credit-checkbox-label" for="chkApplyCreditsDirect">
+                  <input type="checkbox" id="chkApplyCreditsDirect" onchange="window.app.toggleApplyCredits('direct')">
+                  <span>Use <strong>Utility Credits</strong> (₹50 off)</span>
+                </label>
+                <span class="available-credits-pill">Available: <span id="directAvailableCreditsBadge">₹50</span></span>
+              </div>
+              <div class="credit-discount-applied" id="directCreditDiscountMsg" style="display: none;">
+                🎉 ₹49 fee waived with Utility Credits! Net booking fee: <strong style="color: #15803d;">₹0</strong>
+              </div>
+            </div>
+          </div>
+
           <div class="form-hint">
             🔒 Direct dispatch alerts the provider's device immediately with sound notification and live location tracking.
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
-          <button type="submit" class="btn btn-primary">Dispatch Direct Alert</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitDirectBooking">Pay ₹49 Fee &amp; Dispatch Pro</button>
         </div>
       </form>
     </div>
@@ -524,10 +562,48 @@
               <input type="tel" id="broadcastPhone" class="form-input" placeholder="9876543210" required>
             </div>
           </div>
+
+          <!-- Transparent Pricing & Booking Fee Schedule -->
+          <div class="booking-pricing-card">
+            <div class="pricing-card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              Pricing &amp; Payment Schedule
+            </div>
+            
+            <div class="pricing-split-grid">
+              <div class="split-col due-now">
+                <span class="split-tag now">1. Payable Now</span>
+                <div class="split-amount" id="broadcastBookingFeeDisplay">₹49</div>
+                <div class="split-label">Broadcast Booking Fee</div>
+                <div class="split-note">Payable before broadcasting alert</div>
+              </div>
+
+              <div class="split-col due-later">
+                <span class="split-tag later">2. Payable After Work</span>
+                <div class="split-amount" id="broadcastServiceRangeDisplay">₹199 &ndash; ₹449</div>
+                <div class="split-label">Estimated Service Range</div>
+                <div class="split-note">Payable directly after task completion</div>
+              </div>
+            </div>
+
+            <!-- Utility Credits Redemption -->
+            <div class="credit-redemption-box" id="broadcastCreditRedemptionBox">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label class="credit-checkbox-label" for="chkApplyCreditsBroadcast">
+                  <input type="checkbox" id="chkApplyCreditsBroadcast" onchange="window.app.toggleApplyCredits('broadcast')">
+                  <span>Use <strong>Utility Credits</strong> (₹50 off)</span>
+                </label>
+                <span class="available-credits-pill">Available: <span id="broadcastAvailableCreditsBadge">₹50</span></span>
+              </div>
+              <div class="credit-discount-applied" id="broadcastCreditDiscountMsg" style="display: none;">
+                🎉 ₹49 fee waived with Utility Credits! Net booking fee: <strong style="color: #15803d;">₹0</strong>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
-          <button type="submit" class="btn btn-accent">⚡ Broadcast Alert Now</button>
+          <button type="submit" class="btn btn-accent" id="btnSubmitBroadcastBooking">Pay ₹49 Fee &amp; Broadcast Alert</button>
         </div>
       </form>
     </div>
@@ -851,13 +927,13 @@
     </div>
   </div>
 
-  <!-- Utility Coin Wallet Modal -->
+  <!-- Utility Credits Wallet Modal -->
   <div id="walletModal" class="modal-backdrop">
-    <div class="modal-dialog" style="max-width: 520px;">
+    <div class="modal-dialog" style="max-width: 540px;">
       <div class="modal-header">
         <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 1.2rem;">🪙</span>
-          Utility Wallet &amp; Coins
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: #fef3c7; color: #b45309; border-radius: 50%; font-weight: 800; font-size: 0.85rem;">₹</span>
+          Utility Credits Wallet
         </h3>
         <button class="modal-close-btn" data-close-modal>&times;</button>
       </div>
@@ -867,29 +943,70 @@
             Available Utility Balance
           </div>
           <div class="wallet-coins-amount" id="modalWalletBalance">
-            0 Coins
+            ₹0 Credits
           </div>
           <div style="font-size: 0.8rem; color: #cbd5e1;">
             Platform rewards wallet for <span id="modalWalletOwner" style="font-weight: 700; color: white;">You</span>
           </div>
         </div>
 
+        <!-- Referral Bonus Card -->
+        <div class="referral-card">
+          <div>
+            <div style="font-weight: 700; color: #6b21a8; font-size: 0.85rem;">🎁 Refer Friends &amp; Earn ₹20</div>
+            <div style="font-size: 0.75rem; color: #7e22ce;">Share code <strong id="referralCodeText">UTIL20</strong> with friends</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.app.copyReferralCode()" style="font-size: 0.75rem;">
+              Copy Code
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.app.simulateReferralReward()" style="font-size: 0.75rem; background: #7e22ce; border-color: #7e22ce;">
+              Test Referral (+₹20)
+            </button>
+          </div>
+        </div>
+
+        <!-- Ways to Earn & Ways to Use Grid -->
+        <div class="wallet-benefits-grid">
+          <div class="benefit-card earn">
+            <div class="benefit-title">
+              <span>⚡</span> Ways to Earn
+            </div>
+            <div class="benefit-item">
+              <span>•</span> <span><strong>₹10</strong> after a verified booking.</span>
+            </div>
+            <div class="benefit-item">
+              <span>•</span> <span><strong>₹20</strong> for referring a new customer who completes a booking.</span>
+            </div>
+            <div class="benefit-item">
+              <span>•</span> <span><strong>₹20</strong> after 3 completed bookings.</span>
+            </div>
+            <div class="benefit-item">
+              <span>•</span> <span><strong>₹2</strong> for reviewing a completed service.</span>
+            </div>
+          </div>
+
+          <div class="benefit-card use">
+            <div class="benefit-title">
+              <span>🏷️</span> Ways to Use
+            </div>
+            <div class="benefit-item">
+              <span>•</span> <span><strong>₹50 off</strong> your next eligible booking (platform booking fee waiver).</span>
+            </div>
+            <div class="benefit-item">
+              <span>•</span> <span><strong>₹100 off</strong> after reaching a qualifying booking value (₹500+).</span>
+            </div>
+            <div class="benefit-item" style="margin-top: 8px; font-size: 0.72rem; color: #2563eb;">
+              <span>🛡️</span> <span>Applied seamlessly at booking checkout.</span>
+            </div>
+          </div>
+        </div>
+
         <div class="wallet-notice-card">
-          <strong>⚠️ Platform Rules:</strong> Utility wallet balances cannot be redeemed for cash, refunded, or transferred to external bank accounts. Coins are strictly platform-exclusive and can only be used within the Utility network.
+          <strong>⚠️ Platform Rules:</strong> Utility credits cannot be redeemed for cash, refunded, or transferred to external bank accounts. Credits are strictly platform-exclusive and can only be used within the Utility network.
         </div>
 
-        <div class="wallet-rules-grid">
-          <div class="wallet-rule-box">
-            <strong>🛠️ For Service Providers</strong>
-            +50 Coins credited automatically upon every completed and verified job order.
-          </div>
-          <div class="wallet-rule-box">
-            <strong>👤 For Customers</strong>
-            +25 Coins cashback bonus earned each time you verify completion of your service with OTP.
-          </div>
-        </div>
-
-        <h4 style="font-size: 0.85rem; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Coin Transaction History</h4>
+        <h4 style="font-size: 0.85rem; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Credit Transaction History</h4>
         <div id="walletLedgerList" style="max-height: 220px; overflow-y: auto;">
           <!-- Dynamically populated -->
         </div>

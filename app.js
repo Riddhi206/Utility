@@ -620,7 +620,9 @@ class UtilityApp {
         id: profileId,
         name: name,
         role: role,
-        balance: 50, // 50 Welcome Utility Coins
+        balance: 50, // 50 Welcome Utility Credits
+        completedBookings: 0,
+        referralCode: "UTIL-" + Math.floor(100 + Math.random() * 900),
         transactions: [
           {
             id: "tx-init-" + Date.now(),
@@ -651,6 +653,21 @@ class UtilityApp {
     this.updateWalletUI();
   }
 
+  deductCoins(profileId, amount, title) {
+    if (!profileId) return;
+    const wallet = this.getWallet(profileId);
+    wallet.balance = Math.max(0, wallet.balance - amount);
+    wallet.transactions.unshift({
+      id: "tx-debit-" + Date.now(),
+      amount: amount,
+      type: "debit",
+      title: title,
+      date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    this.saveWallets(this.wallets);
+    this.updateWalletUI();
+  }
+
   updateWalletUI() {
     const btnWallet = document.getElementById("btnWalletHeader");
     const headerCoins = document.getElementById("headerWalletCoins");
@@ -660,7 +677,7 @@ class UtilityApp {
       const wallet = this.getWallet(this.currentUser.id, this.currentUser.name, this.currentUser.role);
       if (btnWallet) btnWallet.style.display = "inline-flex";
       if (headerCoins) headerCoins.textContent = wallet.balance;
-      if (dropdownCoins) dropdownCoins.textContent = `🪙 ${wallet.balance}`;
+      if (dropdownCoins) dropdownCoins.textContent = `₹${wallet.balance} Credits`;
     } else {
       if (btnWallet) btnWallet.style.display = "none";
     }
@@ -677,9 +694,11 @@ class UtilityApp {
     const balanceElem = document.getElementById("modalWalletBalance");
     const ownerElem = document.getElementById("modalWalletOwner");
     const listElem = document.getElementById("walletLedgerList");
+    const refCodeElem = document.getElementById("referralCodeText");
 
-    if (balanceElem) balanceElem.textContent = `${wallet.balance} Coins`;
+    if (balanceElem) balanceElem.textContent = `₹${wallet.balance} Credits`;
     if (ownerElem) ownerElem.textContent = `${this.currentUser.name} (${this.currentUser.role === 'pro' ? 'Service Provider' : 'Customer'})`;
+    if (refCodeElem) refCodeElem.textContent = wallet.referralCode || "UTIL20";
 
     if (listElem) {
       if (!wallet.transactions || wallet.transactions.length === 0) {
@@ -691,7 +710,9 @@ class UtilityApp {
               <div style="font-weight: 700; color: #0f172a;">${tx.title}</div>
               <div style="font-size: 0.72rem; color: #64748b;">${tx.date}</div>
             </div>
-            <span class="wallet-coin-credit">+${tx.amount} Coins</span>
+            <span class="${tx.type === 'debit' ? 'wallet-coin-debit' : 'wallet-coin-credit'}">
+              ${tx.type === 'debit' ? '-' : '+'}₹${tx.amount} Credits
+            </span>
           </div>
         `).join("");
       }
@@ -699,6 +720,73 @@ class UtilityApp {
 
     const modal = document.getElementById("walletModal");
     if (modal) modal.classList.add("open");
+  }
+
+  copyReferralCode() {
+    const wallet = this.currentUser ? this.getWallet(this.currentUser.id) : null;
+    const code = wallet ? (wallet.referralCode || "UTIL20") : "UTIL20";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    this.showToast(`Referral code ${code} copied! Share with friends to earn ₹20.`, "success");
+  }
+
+  simulateReferralReward() {
+    if (!this.currentUser) {
+      this.showToast("Please sign in first.", "info");
+      this.openAuthModal("customer");
+      return;
+    }
+    const wallet = this.getWallet(this.currentUser.id, this.currentUser.name, this.currentUser.role);
+    this.creditCoins(this.currentUser.id, 20, `Referral Reward: Friend completed booking (${wallet.referralCode || 'UTIL20'})`, this.currentUser.name, this.currentUser.role);
+    this.openWalletModal();
+    this.showToast("🎉 Referral Verified! +₹20 Utility Credits added to your wallet.", "success");
+  }
+
+  toggleApplyCredits(mode) {
+    if (!this.currentUser) return;
+    const wallet = this.getWallet(this.currentUser.id);
+    const hasEnough = wallet.balance >= 49;
+
+    if (mode === "direct") {
+      const chk = document.getElementById("chkApplyCreditsDirect");
+      const msg = document.getElementById("directCreditDiscountMsg");
+      const btn = document.getElementById("btnSubmitDirectBooking");
+
+      if (chk && chk.checked) {
+        if (!hasEnough && wallet.balance < 10) {
+          alert("Insufficient Utility Credits. You have ₹" + wallet.balance + " credits.");
+          chk.checked = false;
+          return;
+        }
+        this.appliedCreditsDirect = true;
+        if (msg) msg.style.display = "block";
+        if (btn) btn.textContent = "Confirm & Dispatch Pro (₹49 Fee Waived)";
+      } else {
+        this.appliedCreditsDirect = false;
+        if (msg) msg.style.display = "none";
+        if (btn) btn.textContent = "Pay ₹49 Fee & Dispatch Pro";
+      }
+    } else if (mode === "broadcast") {
+      const chk = document.getElementById("chkApplyCreditsBroadcast");
+      const msg = document.getElementById("broadcastCreditDiscountMsg");
+      const btn = document.getElementById("btnSubmitBroadcastBooking");
+
+      if (chk && chk.checked) {
+        if (!hasEnough && wallet.balance < 10) {
+          alert("Insufficient Utility Credits. You have ₹" + wallet.balance + " credits.");
+          chk.checked = false;
+          return;
+        }
+        this.appliedCreditsBroadcast = true;
+        if (msg) msg.style.display = "block";
+        if (btn) btn.textContent = "Confirm & Broadcast Alert (₹49 Fee Waived)";
+      } else {
+        this.appliedCreditsBroadcast = false;
+        if (msg) msg.style.display = "none";
+        if (btn) btn.textContent = "Pay ₹49 Fee & Broadcast Alert";
+      }
+    }
   }
 
   loadCurrentUser() {
@@ -1764,6 +1852,27 @@ class UtilityApp {
     if (modalProRate) modalProRate.textContent = pro.basePrice;
     if (modalProDistance) modalProDistance.textContent = `${pro.distanceKm} km away (${pro.locality})`;
 
+    // Set estimated service range (payable after task completion)
+    const minRange = pro.priceAmount;
+    const maxRange = Math.round(pro.priceAmount * 2.2);
+    const rangeDisplay = document.getElementById("directServiceRangeDisplay");
+    if (rangeDisplay) rangeDisplay.textContent = `₹${minRange} – ₹${maxRange}`;
+
+    // Reset credits redemption state
+    this.appliedCreditsDirect = false;
+    const chk = document.getElementById("chkApplyCreditsDirect");
+    if (chk) chk.checked = false;
+    const msg = document.getElementById("directCreditDiscountMsg");
+    if (msg) msg.style.display = "none";
+    const btn = document.getElementById("btnSubmitDirectBooking");
+    if (btn) btn.textContent = "Pay ₹49 Fee & Dispatch Pro";
+
+    const badge = document.getElementById("directAvailableCreditsBadge");
+    if (badge && this.currentUser) {
+      const wallet = this.getWallet(this.currentUser.id);
+      badge.textContent = `₹${wallet.balance} Credits`;
+    }
+
     // Auto-fill user contact phone if available
     const directPhoneInput = document.getElementById("directReqPhone");
     if (directPhoneInput && this.currentUser && this.currentUser.mobile) {
@@ -1793,6 +1902,16 @@ class UtilityApp {
     const hasMedia = this.stagedDirectMedia.length > 0;
     const bookingId = "BK-" + Math.floor(100000 + Math.random() * 900000);
     const completionOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    const minRange = pro.priceAmount;
+    const maxRange = Math.round(pro.priceAmount * 2.2);
+    const serviceRangeText = `₹${minRange} – ₹${maxRange}`;
+
+    const bookingFee = this.appliedCreditsDirect ? 0 : 49;
+    const creditsUsed = this.appliedCreditsDirect ? 49 : 0;
+
+    if (this.appliedCreditsDirect && this.currentUser) {
+      this.deductCoins(this.currentUser.id, 49, `Used ₹49 Utility Credits for Booking #${bookingId}`);
+    }
 
     const newRequest = {
       id: "req-" + Date.now(),
@@ -1809,6 +1928,9 @@ class UtilityApp {
       address: address,
       slot: slot,
       phone: phone || "9876543210",
+      bookingFeePaid: bookingFee,
+      creditsUsed: creditsUsed,
+      serviceRange: serviceRangeText,
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       status: "Notified",
       mediaAttachments: [...this.stagedDirectMedia],
@@ -1834,7 +1956,8 @@ class UtilityApp {
     this.closeAllModals();
     e.target.reset();
 
-    this.showToast(`Request sent to ${pro.name}! Live dispatch tracker opened.`, "success");
+    const feeMsg = creditsUsed > 0 ? "Booking fee ₹49 waived with Utility Credits!" : "Booking fee ₹49 confirmed.";
+    this.showToast(`Request sent to ${pro.name}! ${feeMsg}`, "success");
     this.openRequestsDrawer();
 
     this.simulateProviderLifecycle(newRequest.id, [pro.id]);
@@ -1851,6 +1974,21 @@ class UtilityApp {
 
     this.stagedBroadcastMedia = [];
     this.renderMediaPreviews(this.stagedBroadcastMedia, "broadcastMediaPreviewList");
+
+    // Reset credits redemption state
+    this.appliedCreditsBroadcast = false;
+    const chk = document.getElementById("chkApplyCreditsBroadcast");
+    if (chk) chk.checked = false;
+    const msg = document.getElementById("broadcastCreditDiscountMsg");
+    if (msg) msg.style.display = "none";
+    const btn = document.getElementById("btnSubmitBroadcastBooking");
+    if (btn) btn.textContent = "Pay ₹49 Fee & Broadcast Alert";
+
+    const badge = document.getElementById("broadcastAvailableCreditsBadge");
+    if (badge && this.currentUser) {
+      const wallet = this.getWallet(this.currentUser.id);
+      badge.textContent = `₹${wallet.balance} Credits`;
+    }
 
     // Auto-fill user contact phone if available
     const broadcastPhone = document.getElementById("broadcastPhone");
@@ -1891,6 +2029,13 @@ class UtilityApp {
     const bookingId = "BK-" + Math.floor(100000 + Math.random() * 900000);
     const completionOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
+    const bookingFee = this.appliedCreditsBroadcast ? 0 : 49;
+    const creditsUsed = this.appliedCreditsBroadcast ? 49 : 0;
+
+    if (this.appliedCreditsBroadcast && this.currentUser) {
+      this.deductCoins(this.currentUser.id, 49, `Used ₹49 Utility Credits for Broadcast Booking #${bookingId}`);
+    }
+
     const newRequest = {
       id: "req-bc-" + Date.now(),
       bookingId: bookingId,
@@ -1902,6 +2047,9 @@ class UtilityApp {
       address: address,
       slot: slot,
       phone: phone,
+      bookingFeePaid: bookingFee,
+      creditsUsed: creditsUsed,
+      serviceRange: "₹199 – ₹449",
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       status: "Broadcast Dispatched",
       mediaAttachments: [...this.stagedBroadcastMedia],
@@ -1925,7 +2073,8 @@ class UtilityApp {
     this.closeAllModals();
     e.target.reset();
 
-    this.showToast(`⚡ Broadcasted to ${matchingPros.length} nearby ${tradeLabel}s!`, "success");
+    const feeMsg = creditsUsed > 0 ? "Booking fee ₹49 waived with Utility Credits!" : "Booking fee ₹49 confirmed.";
+    this.showToast(`⚡ Broadcasted to ${matchingPros.length} nearby ${tradeLabel}s! ${feeMsg}`, "success");
     this.openRequestsDrawer();
 
     this.simulateProviderLifecycle(newRequest.id, matchingPros.map(p => p.id));
@@ -2095,7 +2244,13 @@ class UtilityApp {
     this.render();
     e.target.reset();
     this.updateStarPickerUI(5);
-    this.showToast(`Review published live! Updated ${pro.name}'s rating to ★ ${pro.rating}`, "success");
+
+    // Reward customer +₹2 Utility Credits for submitting a review
+    const reviewerId = this.currentUser ? this.currentUser.id : "default-customer";
+    const reviewerName = this.currentUser ? this.currentUser.name : name;
+    this.creditCoins(reviewerId, 2, `Review Reward (${pro.name})`, reviewerName, "customer");
+
+    this.showToast(`⭐ Review published! +₹2 Utility Credits added to your wallet. Updated ${pro.name}'s rating to ★ ${pro.rating}`, "success");
   }
 
   openRequestsDrawer() {
@@ -2178,6 +2333,20 @@ class UtilityApp {
           <p style="font-size: 0.85rem; color: #334155; margin-bottom: 6px;"><strong>Issue:</strong> ${req.description}</p>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 8px;"><strong>Address:</strong> ${req.address}</p>
 
+          <!-- Transparent Pricing & Booking Fee Breakdown -->
+          <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.78rem;">
+            <div>
+              <span style="color: #64748b;">Booking Fee:</span> 
+              <strong style="color: ${req.creditsUsed > 0 ? '#16a34a' : '#0f172a'};">
+                ${req.creditsUsed > 0 ? '₹0 (₹49 Credits Applied)' : '₹49 Paid Online'}
+              </strong>
+            </div>
+            <div>
+              <span style="color: #64748b;">Estimated Service Due After Work:</span> 
+              <strong style="color: #4338ca;">${req.serviceRange || '₹149 – ₹399'}</strong>
+            </div>
+          </div>
+
           ${req.mediaAttachments && req.mediaAttachments.length > 0 ? `
             <div class="request-card-media-gallery" style="margin-bottom: 10px;">
               <div style="font-size: 0.76rem; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 5px;">
@@ -2246,8 +2415,8 @@ class UtilityApp {
                   <button class="btn btn-secondary btn-sm" onclick="window.app.quickConfirmCompletion('${req.id}')" style="font-size: 0.75rem;" title="Auto-fill and confirm immediately">Auto-Confirm</button>
                 </div>
               </div>
-              <div style="font-size: 0.72rem; color: #b45309; margin-top: 6px;">
-                🪙 <strong>Wallet Reward:</strong> 50 Utility Coins transferred to Pro Wallet &amp; 25 Coins to Customer Wallet on confirmation.
+              <div style="font-size: 0.74rem; color: #b45309; margin-top: 6px; line-height: 1.4;">
+                🎁 <strong>Platform Rewards:</strong> <strong>₹50 Utility Credits</strong> to Provider &amp; <strong>₹10 Utility Credits</strong> to Customer upon OTP verification.
               </div>
             </div>
           ` : ''}
@@ -2260,7 +2429,7 @@ class UtilityApp {
                   <span>✅</span> Job Completed &amp; Verified
                 </div>
                 <div style="font-size: 0.76rem; color: #047857; margin-top: 2px;">
-                  🪙 <strong>50 Coins</strong> credited to ${targetProName} &middot; <strong>25 Coins</strong> credited to your wallet
+                  🎁 <strong>₹50 Credits</strong> credited to ${targetProName} &middot; <strong>₹10 Credits</strong> earned in your wallet
                 </div>
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
@@ -2339,7 +2508,7 @@ class UtilityApp {
     const proId = req.assignedProId || req.targetProId || (req.notifiedPros[0] ? req.notifiedPros[0].id : null);
     const proName = req.assignedProName || (req.notifiedPros[0] ? req.notifiedPros[0].name : "Professional");
 
-    // Credit 50 coins to service provider's wallet
+    // Credit 50 Utility Credits to service provider's wallet
     if (proId) {
       this.creditCoins(proId, 50, `Completed Order #${req.bookingId || req.id.slice(-6)} (${req.tradeLabel})`, proName, "pro");
       
@@ -2351,17 +2520,27 @@ class UtilityApp {
       }
     }
 
-    // Credit 25 coins cashback bonus to customer
+    // Customer rewards:
+    // 1. ₹10 after a verified booking
+    // 2. ₹20 milestone bonus after 3 completed bookings
     const customerId = this.currentUser ? this.currentUser.id : "default-customer";
     const customerName = this.currentUser ? this.currentUser.name : "Customer";
-    this.creditCoins(customerId, 25, `Cashback for Job #${req.bookingId || req.id.slice(-6)} (${proName})`, customerName, "customer");
+    const custWallet = this.getWallet(customerId, customerName, "customer");
+    custWallet.completedBookings = (custWallet.completedBookings || 0) + 1;
+
+    this.creditCoins(customerId, 10, `Verified Booking #${req.bookingId || req.id.slice(-6)} (${proName})`, customerName, "customer");
+
+    if (custWallet.completedBookings === 3) {
+      this.creditCoins(customerId, 20, `🎯 Milestone: 3 Completed Bookings Bonus`, customerName, "customer");
+      this.showToast(`🎯 Milestone Achieved! +₹20 Utility Credits added for completing 3 bookings!`, "success");
+    }
 
     this.saveRequests(this.requests);
     this.renderRequestsList();
     this.render(); // Re-render directory so pro's completed job count updates live!
     this.updateWalletUI();
 
-    this.showToast(`🎉 Job #${req.bookingId || ''} Verified! 50 Coins credited to Pro Wallet & 25 Coins to Customer Wallet.`, "success");
+    this.showToast(`🎉 Job #${req.bookingId || ''} Verified! ₹50 Credits transferred to Pro & ₹10 Credits earned in your wallet.`, "success");
   }
 
   rebookPro(proId) {
