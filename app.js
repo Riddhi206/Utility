@@ -557,9 +557,11 @@ class UtilityApp {
   constructor() {
     this.storageKeyPros = "utility_pros_data_v2"; // v2 with expanded Indian utility services
     this.storageKeyRequests = "utility_requests_data_v2";
+    this.storageKeyUser = "utility_current_user_v1";
     
     this.professionals = this.loadProfessionals();
     this.requests = this.loadRequests();
+    this.currentUser = this.loadCurrentUser();
     
     this.currentCategory = "all";
     this.searchQuery = "";
@@ -574,12 +576,41 @@ class UtilityApp {
 
     this.stagedDirectMedia = [];
     this.stagedBroadcastMedia = [];
+    this.stagedProData = null;
+    this.currentAuthRole = "customer";
 
     this.initElements();
     this.bindEvents();
     this.bindMediaUploadEvents();
+    this.bindAuthEvents();
     this.render();
     this.updateRequestsBadge();
+    this.updateUserHeaderUI();
+  }
+
+  loadCurrentUser() {
+    try {
+      const stored = localStorage.getItem(this.storageKeyUser);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (e) {
+      console.error("Failed to load user from localStorage", e);
+    }
+    return null;
+  }
+
+  saveCurrentUser(user) {
+    try {
+      if (user) {
+        localStorage.setItem(this.storageKeyUser, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(this.storageKeyUser);
+      }
+      this.currentUser = user;
+    } catch (e) {
+      console.error("Failed to save user to localStorage", e);
+    }
   }
 
   loadProfessionals() {
@@ -662,9 +693,49 @@ class UtilityApp {
     this.broadcastRequestModal = document.getElementById("broadcastRequestModal");
     this.reviewsModal = document.getElementById("reviewsModal");
     this.requestsDrawer = document.getElementById("requestsDrawer");
+    this.authModal = document.getElementById("authModal");
     
     this.starPicker = document.getElementById("starPicker");
     this.reviewStarsCountInput = document.getElementById("reviewRatingValue");
+
+    // Header Auth Slot
+    this.btnAuthHeader = document.getElementById("btnAuthHeader");
+    this.userProfileHeader = document.getElementById("userProfileHeader");
+    this.userProfileBtn = document.getElementById("userProfileBtn");
+    this.userNameHeader = document.getElementById("userNameHeader");
+    this.userRoleBadge = document.getElementById("userRoleBadge");
+    this.userAvatar = document.getElementById("userAvatar");
+    this.userDropdownMenu = document.getElementById("userDropdownMenu");
+    this.userDropdownInfo = document.getElementById("userDropdownInfo");
+    this.btnLogout = document.getElementById("btnLogout");
+
+    // Customer Auth Elements
+    this.customerAuthSection = document.getElementById("customerAuthSection");
+    this.customerPhoneForm = document.getElementById("customerPhoneForm");
+    this.customerNameInput = document.getElementById("customerName");
+    this.customerMobileInput = document.getElementById("customerMobile");
+    this.customerOtpForm = document.getElementById("customerOtpForm");
+    this.customerOtpTargetPhone = document.getElementById("customerOtpTargetPhone");
+    this.customerOtpInput = document.getElementById("customerOtpInput");
+    this.btnBackToCustomerPhone = document.getElementById("btnBackToCustomerPhone");
+
+    // Pro Auth Elements
+    this.proAuthSection = document.getElementById("proAuthSection");
+    this.proDetailsForm = document.getElementById("proDetailsForm");
+    this.proFullNameInput = document.getElementById("proFullName");
+    this.proBusinessNameInput = document.getElementById("proBusinessName");
+    this.proTradeSelect = document.getElementById("proTradeSelect");
+    this.proBasePriceInput = document.getElementById("proBasePrice");
+    this.proLocalityInput = document.getElementById("proLocality");
+    this.proPhoneInput = document.getElementById("proPhone");
+    this.proSpecialtiesInput = document.getElementById("proSpecialties");
+    
+    this.proAadhaarForm = document.getElementById("proAadhaarForm");
+    this.proAadhaarNumberInput = document.getElementById("proAadhaarNumber");
+    this.btnRequestAadhaarOtp = document.getElementById("btnRequestAadhaarOtp");
+    this.aadhaarOtpInputGroup = document.getElementById("aadhaarOtpInputGroup");
+    this.proAadhaarOtpInput = document.getElementById("proAadhaarOtpInput");
+    this.btnBackToProDetails = document.getElementById("btnBackToProDetails");
   }
 
   bindEvents() {
@@ -905,6 +976,329 @@ class UtilityApp {
     });
   }
 
+  bindAuthEvents() {
+    if (this.btnAuthHeader) {
+      this.btnAuthHeader.addEventListener("click", () => this.openAuthModal());
+    }
+
+    if (this.userProfileBtn) {
+      this.userProfileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (this.userDropdownMenu) {
+          const isShown = this.userDropdownMenu.style.display === "block";
+          this.userDropdownMenu.style.display = isShown ? "none" : "block";
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (this.userDropdownMenu && !e.target.closest("#userProfileHeader")) {
+        this.userDropdownMenu.style.display = "none";
+      }
+    });
+
+    if (this.btnLogout) {
+      this.btnLogout.addEventListener("click", () => this.signOut());
+    }
+
+    // Customer flow events
+    if (this.customerPhoneForm) {
+      this.customerPhoneForm.addEventListener("submit", (e) => this.handleCustomerPhoneSubmit(e));
+    }
+    if (this.customerOtpForm) {
+      this.customerOtpForm.addEventListener("submit", (e) => this.handleCustomerOtpSubmit(e));
+    }
+    if (this.btnBackToCustomerPhone) {
+      this.btnBackToCustomerPhone.addEventListener("click", () => {
+        this.customerOtpForm.style.display = "none";
+        this.customerPhoneForm.style.display = "block";
+      });
+    }
+
+    // Pro flow events
+    if (this.proDetailsForm) {
+      this.proDetailsForm.addEventListener("submit", (e) => this.handleProDetailsSubmit(e));
+    }
+    if (this.btnRequestAadhaarOtp) {
+      this.btnRequestAadhaarOtp.addEventListener("click", () => this.requestAadhaarOtp());
+    }
+    if (this.proAadhaarForm) {
+      this.proAadhaarForm.addEventListener("submit", (e) => this.handleAadhaarOtpSubmit(e));
+    }
+    if (this.btnBackToProDetails) {
+      this.btnBackToProDetails.addEventListener("click", () => {
+        this.proAadhaarForm.style.display = "none";
+        this.proDetailsForm.style.display = "block";
+      });
+    }
+
+    // Aadhaar number input auto-spacing
+    if (this.proAadhaarNumberInput) {
+      this.proAadhaarNumberInput.addEventListener("input", (e) => {
+        let val = e.target.value.replace(/\D/g, "").substring(0, 12);
+        let formatted = val.match(/.{1,4}/g)?.join(" ") || val;
+        e.target.value = formatted;
+      });
+    }
+  }
+
+  openAuthModal(defaultRole = "customer") {
+    this.closeAllModals();
+    this.switchAuthRole(defaultRole);
+    if (this.authModal) {
+      this.authModal.classList.add("open");
+    }
+  }
+
+  switchAuthRole(role) {
+    this.currentAuthRole = role;
+    const tabCustomer = document.getElementById("tabCustomerRole");
+    const tabPro = document.getElementById("tabProRole");
+    if (tabCustomer && tabPro) {
+      tabCustomer.classList.toggle("active", role === "customer");
+      tabPro.classList.toggle("active", role === "pro");
+    }
+
+    if (this.customerAuthSection) {
+      this.customerAuthSection.style.display = role === "customer" ? "block" : "none";
+    }
+    if (this.proAuthSection) {
+      this.proAuthSection.style.display = role === "pro" ? "block" : "none";
+    }
+
+    // Reset forms
+    if (this.customerPhoneForm) this.customerPhoneForm.style.display = "block";
+    if (this.customerOtpForm) this.customerOtpForm.style.display = "none";
+    if (this.proDetailsForm) this.proDetailsForm.style.display = "block";
+    if (this.proAadhaarForm) this.proAadhaarForm.style.display = "none";
+    if (this.aadhaarOtpInputGroup) this.aadhaarOtpInputGroup.style.display = "none";
+    if (this.btnRequestAadhaarOtp) this.btnRequestAadhaarOtp.style.display = "flex";
+  }
+
+  handleCustomerPhoneSubmit(e) {
+    e.preventDefault();
+    const name = this.customerNameInput.value.trim();
+    const phone = this.customerMobileInput.value.trim();
+
+    if (!name || phone.length !== 10) {
+      this.showToast("Please enter your name and a valid 10-digit mobile number.", "error");
+      return;
+    }
+
+    if (this.customerOtpTargetPhone) {
+      this.customerOtpTargetPhone.textContent = phone;
+    }
+    this.customerPhoneForm.style.display = "none";
+    this.customerOtpForm.style.display = "block";
+    if (this.customerOtpInput) {
+      this.customerOtpInput.value = "";
+      this.customerOtpInput.focus();
+    }
+    this.showToast(`OTP 4826 sent to +91 ${phone}`, "success");
+  }
+
+  handleCustomerOtpSubmit(e) {
+    e.preventDefault();
+    const otp = this.customerOtpInput.value.trim();
+    if (otp !== "4826" && otp.length !== 4) {
+      this.showToast("Invalid OTP. For demo verification, please use 4826.", "error");
+      return;
+    }
+
+    const name = this.customerNameInput.value.trim();
+    const mobile = this.customerMobileInput.value.trim();
+
+    const user = {
+      id: "cust-" + Date.now(),
+      name: name,
+      mobile: mobile,
+      role: "customer"
+    };
+
+    this.saveCurrentUser(user);
+    this.updateUserHeaderUI();
+    this.closeAllModals();
+    this.showToast(`Welcome back, ${name}! Signed in as Customer.`, "success");
+  }
+
+  handleProDetailsSubmit(e) {
+    e.preventDefault();
+    const fullName = this.proFullNameInput.value.trim();
+    const bizName = this.proBusinessNameInput.value.trim() || fullName;
+    const trade = this.proTradeSelect.value;
+    const basePrice = parseInt(this.proBasePriceInput.value, 10);
+    const locality = this.proLocalityInput.value.trim();
+    const phone = this.proPhoneInput.value.trim();
+    const specialties = this.proSpecialtiesInput.value.trim();
+
+    if (!fullName || !trade || !basePrice || !locality || phone.length !== 10) {
+      this.showToast("Please fill in all mandatory provider fields correctly.", "error");
+      return;
+    }
+
+    this.stagedProData = {
+      fullName,
+      bizName,
+      trade,
+      basePrice,
+      locality,
+      phone,
+      specialties: specialties ? specialties.split(",").map(s => s.trim()).filter(Boolean) : ["General " + trade]
+    };
+
+    this.proDetailsForm.style.display = "none";
+    this.proAadhaarForm.style.display = "block";
+    if (this.aadhaarOtpInputGroup) this.aadhaarOtpInputGroup.style.display = "none";
+    if (this.btnRequestAadhaarOtp) this.btnRequestAadhaarOtp.style.display = "flex";
+    if (this.proAadhaarNumberInput) {
+      this.proAadhaarNumberInput.value = "";
+      this.proAadhaarNumberInput.focus();
+    }
+  }
+
+  requestAadhaarOtp() {
+    const rawAadhaar = this.proAadhaarNumberInput.value.replace(/\s+/g, "");
+    if (rawAadhaar.length !== 12 || !/^\d{12}$/.test(rawAadhaar)) {
+      this.showToast("Please enter a valid 12-digit Aadhaar number.", "error");
+      return;
+    }
+
+    if (this.btnRequestAadhaarOtp) this.btnRequestAadhaarOtp.style.display = "none";
+    if (this.aadhaarOtpInputGroup) {
+      this.aadhaarOtpInputGroup.style.display = "block";
+      if (this.proAadhaarOtpInput) {
+        this.proAadhaarOtpInput.value = "";
+        this.proAadhaarOtpInput.focus();
+      }
+    }
+    this.showToast("UIDAI verification OTP 8921 sent to Aadhaar-linked mobile.", "success");
+  }
+
+  handleAadhaarOtpSubmit(e) {
+    e.preventDefault();
+    const otp = this.proAadhaarOtpInput.value.trim();
+    if (otp !== "8921" && otp.length !== 4) {
+      this.showToast("Invalid Aadhaar OTP. Please use demo OTP 8921.", "error");
+      return;
+    }
+
+    if (!this.stagedProData) {
+      this.showToast("Session expired, please refill registration details.", "error");
+      this.switchAuthRole("pro");
+      return;
+    }
+
+    const { fullName, bizName, trade, basePrice, locality, phone, specialties } = this.stagedProData;
+    const rawAadhaar = this.proAadhaarNumberInput.value.replace(/\s+/g, "");
+    const maskedAadhaar = "XXXX-XXXX-" + rawAadhaar.slice(-4);
+
+    const tradeOption = this.proTradeSelect.querySelector(`option[value="${trade}"]`);
+    const tradeLabel = tradeOption ? tradeOption.textContent : trade;
+
+    const initials = fullName.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) || "PR";
+    const colors = ["#0284c7", "#d97706", "#059669", "#7c3aed", "#e11d48", "#2563eb", "#ea580c"];
+    const avatarBg = colors[Math.floor(Math.random() * colors.length)];
+
+    const newPro = {
+      id: "pro-reg-" + Date.now(),
+      name: bizName || fullName,
+      trade: trade,
+      tradeLabel: tradeLabel,
+      avatarBg: avatarBg,
+      initials: initials,
+      rating: 5.0,
+      ratingCount: 1,
+      jobsCompleted: 0,
+      distanceKm: 0.8,
+      responseTime: "⚡ 10-15 min dispatch",
+      basePrice: `₹${basePrice} Base Visit`,
+      priceAmount: basePrice,
+      locality: locality,
+      verified: true,
+      aadhaarVerified: true,
+      aadhaarMasked: maskedAadhaar,
+      experienceYears: 1,
+      specialties: specialties,
+      reviews: [
+        {
+          id: "rev-init-" + Date.now(),
+          author: "Utility Identity Verification",
+          rating: 5,
+          date: "Just now",
+          text: `Aadhaar ID verified (${maskedAadhaar}). Certified neighborhood service professional.`,
+          serviceType: "Identity & Police Verification"
+        }
+      ]
+    };
+
+    // Prepend to professionals directory and persist
+    this.professionals.unshift(newPro);
+    this.saveProfessionals(this.professionals);
+
+    // Save current user as pro
+    const user = {
+      id: newPro.id,
+      name: fullName,
+      bizName: bizName,
+      trade: trade,
+      tradeLabel: tradeLabel,
+      mobile: phone,
+      role: "pro",
+      aadhaarVerified: true,
+      aadhaarMasked: maskedAadhaar
+    };
+    this.saveCurrentUser(user);
+
+    this.updateUserHeaderUI();
+    this.currentCategory = trade; // Switch to the pro's trade to view their listing!
+    this.setCategory(trade);
+    this.render();
+    this.closeAllModals();
+
+    this.showToast(`🛡️ Aadhaar Verified! Welcome, ${fullName}. Your profile is now live on Utility!`, "success");
+    this.stagedProData = null;
+  }
+
+  updateUserHeaderUI() {
+    if (this.currentUser) {
+      if (this.btnAuthHeader) this.btnAuthHeader.style.display = "none";
+      if (this.userProfileHeader) this.userProfileHeader.style.display = "block";
+
+      const initials = (this.currentUser.name || "U").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+      if (this.userAvatar) this.userAvatar.textContent = initials;
+      if (this.userNameHeader) this.userNameHeader.textContent = this.currentUser.name || "User";
+      
+      if (this.userRoleBadge) {
+        if (this.currentUser.role === "pro") {
+          this.userRoleBadge.className = "user-role-badge pro";
+          this.userRoleBadge.textContent = "🛡️ Pro";
+        } else {
+          this.userRoleBadge.className = "user-role-badge";
+          this.userRoleBadge.textContent = "Customer";
+        }
+      }
+
+      if (this.userDropdownInfo) {
+        if (this.currentUser.role === "pro") {
+          this.userDropdownInfo.innerHTML = `<strong>${this.currentUser.name}</strong><br><span style="color: #059669; font-weight: 600;">🛡️ Aadhaar Verified Pro</span><br>${this.currentUser.tradeLabel || ''}`;
+        } else {
+          this.userDropdownInfo.innerHTML = `<strong>${this.currentUser.name}</strong><br>+91 ${this.currentUser.mobile || ''}<br><span style="color: #2563eb;">Customer</span>`;
+        }
+      }
+    } else {
+      if (this.btnAuthHeader) this.btnAuthHeader.style.display = "inline-flex";
+      if (this.userProfileHeader) this.userProfileHeader.style.display = "none";
+      if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
+    }
+  }
+
+  signOut() {
+    this.saveCurrentUser(null);
+    this.updateUserHeaderUI();
+    if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
+    this.showToast("Signed out successfully.", "info");
+  }
+
   renderMediaPreviews(mediaArray, containerId) {
     const container = document.getElementById(containerId);
     if (!container) return;
@@ -1114,11 +1508,17 @@ class UtilityApp {
           <div class="pro-info">
             <div class="pro-name-row">
               <h3 class="pro-name" title="${pro.name}">${pro.name}</h3>
-              <span class="badge-verified" title="Identity & Skill Verified">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="m9 12 2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
-                </svg>
-              </span>
+              ${pro.aadhaarVerified ? `
+                <span class="badge-verified" title="🛡️ UIDAI Aadhaar Verified" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 9999px; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;">
+                  🛡️ Aadhaar Verified
+                </span>
+              ` : `
+                <span class="badge-verified" title="Identity & Skill Verified">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="m9 12 2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+                  </svg>
+                </span>
+              `}
             </div>
             <span class="pro-trade-tag trade-${pro.trade}">${pro.tradeLabel}</span>
             <div class="pro-locality">
