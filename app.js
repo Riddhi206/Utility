@@ -558,10 +558,12 @@ class UtilityApp {
     this.storageKeyPros = "utility_pros_data_v2"; // v2 with expanded Indian utility services
     this.storageKeyRequests = "utility_requests_data_v2";
     this.storageKeyUser = "utility_current_user_v1";
+    this.storageKeyWallets = "utility_wallets_v2";
     
     this.professionals = this.loadProfessionals();
     this.requests = this.loadRequests();
     this.currentUser = this.loadCurrentUser();
+    this.wallets = this.loadWallets();
     
     this.currentCategory = "all";
     this.searchQuery = "";
@@ -587,6 +589,116 @@ class UtilityApp {
     this.render();
     this.updateRequestsBadge();
     this.updateUserHeaderUI();
+    this.updateWalletUI();
+  }
+
+  loadWallets() {
+    try {
+      const stored = localStorage.getItem(this.storageKeyWallets);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (e) {
+      console.error("Failed to load wallets from localStorage", e);
+    }
+    return {};
+  }
+
+  saveWallets(wallets) {
+    try {
+      localStorage.setItem(this.storageKeyWallets, JSON.stringify(wallets));
+      this.wallets = wallets;
+    } catch (e) {
+      console.error("Failed to save wallets to localStorage", e);
+    }
+  }
+
+  getWallet(profileId, name = "User", role = "customer") {
+    if (!profileId) profileId = "default-user";
+    if (!this.wallets[profileId]) {
+      this.wallets[profileId] = {
+        id: profileId,
+        name: name,
+        role: role,
+        balance: 50, // 50 Welcome Utility Coins
+        transactions: [
+          {
+            id: "tx-init-" + Date.now(),
+            amount: 50,
+            type: "credit",
+            title: "Welcome Platform Credits",
+            date: "Account Created"
+          }
+        ]
+      };
+      this.saveWallets(this.wallets);
+    }
+    return this.wallets[profileId];
+  }
+
+  creditCoins(profileId, amount, title, name = "User", role = "customer") {
+    if (!profileId) return;
+    const wallet = this.getWallet(profileId, name, role);
+    wallet.balance += amount;
+    wallet.transactions.unshift({
+      id: "tx-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+      amount: amount,
+      type: "credit",
+      title: title,
+      date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    this.saveWallets(this.wallets);
+    this.updateWalletUI();
+  }
+
+  updateWalletUI() {
+    const btnWallet = document.getElementById("btnWalletHeader");
+    const headerCoins = document.getElementById("headerWalletCoins");
+    const dropdownCoins = document.getElementById("dropdownWalletCoins");
+
+    if (this.currentUser) {
+      const wallet = this.getWallet(this.currentUser.id, this.currentUser.name, this.currentUser.role);
+      if (btnWallet) btnWallet.style.display = "inline-flex";
+      if (headerCoins) headerCoins.textContent = wallet.balance;
+      if (dropdownCoins) dropdownCoins.textContent = `🪙 ${wallet.balance}`;
+    } else {
+      if (btnWallet) btnWallet.style.display = "none";
+    }
+  }
+
+  openWalletModal() {
+    if (!this.currentUser) {
+      this.showToast("Please sign in to access your Utility Wallet.", "info");
+      this.openAuthModal("customer");
+      return;
+    }
+
+    const wallet = this.getWallet(this.currentUser.id, this.currentUser.name, this.currentUser.role);
+    const balanceElem = document.getElementById("modalWalletBalance");
+    const ownerElem = document.getElementById("modalWalletOwner");
+    const listElem = document.getElementById("walletLedgerList");
+
+    if (balanceElem) balanceElem.textContent = `${wallet.balance} Coins`;
+    if (ownerElem) ownerElem.textContent = `${this.currentUser.name} (${this.currentUser.role === 'pro' ? 'Service Provider' : 'Customer'})`;
+
+    if (listElem) {
+      if (!wallet.transactions || wallet.transactions.length === 0) {
+        listElem.innerHTML = `<p style="color: #64748b; font-size: 0.82rem; padding: 12px 0;">No transactions yet.</p>`;
+      } else {
+        listElem.innerHTML = wallet.transactions.map(tx => `
+          <div class="wallet-ledger-item">
+            <div>
+              <div style="font-weight: 700; color: #0f172a;">${tx.title}</div>
+              <div style="font-size: 0.72rem; color: #64748b;">${tx.date}</div>
+            </div>
+            <span class="wallet-coin-credit">+${tx.amount} Coins</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    const modal = document.getElementById("walletModal");
+    if (modal) modal.classList.add("open");
   }
 
   loadCurrentUser() {
@@ -659,8 +771,10 @@ class UtilityApp {
     if (confirm("Reset demo data? This will restore default professionals and clear request history.")) {
       localStorage.removeItem(this.storageKeyPros);
       localStorage.removeItem(this.storageKeyRequests);
+      localStorage.removeItem(this.storageKeyWallets);
       this.professionals = JSON.parse(JSON.stringify(DEFAULT_PROFESSIONALS));
       this.requests = [];
+      this.wallets = {};
       this.currentCategory = "all";
       this.searchQuery = "";
       this.filterDistance = "all";
@@ -806,6 +920,19 @@ class UtilityApp {
     const btnViewRequests = document.getElementById("btnViewRequests");
     if (btnViewRequests) {
       btnViewRequests.addEventListener("click", () => this.openRequestsDrawer());
+    }
+
+    const btnWalletHeader = document.getElementById("btnWalletHeader");
+    if (btnWalletHeader) {
+      btnWalletHeader.addEventListener("click", () => this.openWalletModal());
+    }
+
+    const btnOpenWalletFromDropdown = document.getElementById("btnOpenWalletFromDropdown");
+    if (btnOpenWalletFromDropdown) {
+      btnOpenWalletFromDropdown.addEventListener("click", () => {
+        if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
+        this.openWalletModal();
+      });
     }
 
     const btnResetDemo = document.getElementById("btnResetDemo");
@@ -1329,11 +1456,13 @@ class UtilityApp {
       if (this.userProfileHeader) this.userProfileHeader.style.display = "none";
       if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
     }
+    this.updateWalletUI();
   }
 
   signOut() {
     this.saveCurrentUser(null);
     this.updateUserHeaderUI();
+    this.updateWalletUI();
     if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
     this.showToast("Signed out successfully.", "info");
   }
@@ -1662,11 +1791,18 @@ class UtilityApp {
     }
 
     const hasMedia = this.stagedDirectMedia.length > 0;
+    const bookingId = "BK-" + Math.floor(100000 + Math.random() * 900000);
+    const completionOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
     const newRequest = {
       id: "req-" + Date.now(),
+      bookingId: bookingId,
+      completionOtp: completionOtp,
       type: "direct",
       targetProId: pro.id,
+      assignedProId: pro.id,
+      assignedProName: pro.name,
+      assignedProTrade: pro.tradeLabel,
       trade: pro.trade,
       tradeLabel: pro.tradeLabel,
       description: desc,
@@ -1752,9 +1888,13 @@ class UtilityApp {
     const hasMedia = this.stagedBroadcastMedia.length > 0;
     const phoneInput = document.getElementById("broadcastPhone");
     const phone = phoneInput ? phoneInput.value.trim() : (this.currentUser ? this.currentUser.mobile : "9876543210");
+    const bookingId = "BK-" + Math.floor(100000 + Math.random() * 900000);
+    const completionOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
     const newRequest = {
       id: "req-bc-" + Date.now(),
+      bookingId: bookingId,
+      completionOtp: completionOtp,
       type: "broadcast",
       trade: trade,
       tradeLabel: tradeLabel,
@@ -1830,9 +1970,12 @@ class UtilityApp {
         pro.status = "Accepted";
         pro.statusMsg = "Confirmed visit • En route to your location";
         req.status = "Confirmed & En Route";
+        req.assignedProId = pro.id;
+        req.assignedProName = pro.name;
+        req.assignedProTrade = pro.trade;
         this.saveRequests(this.requests);
         this.renderRequestsList();
-        this.showToast(`🎉 Job Confirmed! ${pro.name} is on the way.`, "success");
+        this.showToast(`🎉 Job #${req.bookingId || ''} Confirmed! ${pro.name} is on the way.`, "success");
       }
     }, 9000);
   }
@@ -1988,13 +2131,20 @@ class UtilityApp {
       if (req.status.includes("Viewing")) statusClass = "status-viewing";
       if (req.status.includes("Responded")) statusClass = "status-responded";
       if (req.status.includes("Confirmed") || req.status.includes("Accepted")) statusClass = "status-accepted";
+      if (req.status.includes("Awaiting") || req.status.includes("OTP")) statusClass = "status-otp";
+      if (req.status.includes("Completed")) statusClass = "status-completed";
       if (req.status === "Cancelled") statusClass = "status-cancelled";
+
+      const bookingId = req.bookingId || ("BK-" + req.id.slice(-6));
+      const targetProId = req.assignedProId || req.targetProId || (req.notifiedPros[0] ? req.notifiedPros[0].id : null);
+      const targetProName = req.assignedProName || (req.notifiedPros[0] ? req.notifiedPros[0].name : "Professional");
 
       const notifiedRows = req.notifiedPros.map(p => {
         let pStatusBadge = "background: #fef3c7; color: #d97706;";
         if (p.status === "Viewing") pStatusBadge = "background: #e0f2fe; color: #0284c7;";
         if (p.status === "Responded") pStatusBadge = "background: #f3e8ff; color: #7c3aed;";
         if (p.status === "Accepted") pStatusBadge = "background: #dcfce7; color: #16a34a;";
+        if (p.status === "Completed") pStatusBadge = "background: #dcfce7; color: #15803d;";
 
         return `
           <div class="pro-notification-row">
@@ -2014,15 +2164,18 @@ class UtilityApp {
         <div class="request-card">
           <div class="request-card-header">
             <div>
-              <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary);">
-                ${req.type === 'broadcast' ? '⚡ Broadcast Dispatch' : 'Direct Request'}
-              </span>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span class="booking-id-tag">#${bookingId}</span>
+                <span style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--primary);">
+                  ${req.type === 'broadcast' ? '⚡ Broadcast Dispatch' : 'Direct Request'}
+                </span>
+              </div>
               <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a;">${req.tradeLabel} Service</h4>
               <span style="font-size: 0.78rem; color: #64748b;">Requested at ${req.createdAt} • Slot: ${req.slot}</span>
             </div>
             <span class="request-status-pill ${statusClass}">${req.status}</span>
           </div>
-          <p style="font-size: 0.85rem; color: #334155; margin-bottom: 8px;"><strong>Issue:</strong> ${req.description}</p>
+          <p style="font-size: 0.85rem; color: #334155; margin-bottom: 6px;"><strong>Issue:</strong> ${req.description}</p>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 8px;"><strong>Address:</strong> ${req.address}</p>
 
           ${req.mediaAttachments && req.mediaAttachments.length > 0 ? `
@@ -2051,6 +2204,7 @@ class UtilityApp {
             </div>
           ` : ''}
 
+          <!-- Live Notifications Feed -->
           <div class="pro-notification-status-list">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #475569;">
               <span>Providers Notified (${req.notifiedPros.length})</span>
@@ -2059,7 +2213,68 @@ class UtilityApp {
             ${notifiedRows}
           </div>
 
-          ${req.status !== "Cancelled" && !req.status.includes("Confirmed") ? `
+          <!-- PRO ACTION: When service is active/en route, pro can mark completed -->
+          ${(req.status === "Confirmed & En Route" || req.status === "Provider Responded" || req.status === "Accepted") ? `
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 12px; margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700; color: #166534;">🛠️ Assigned Pro: ${targetProName}</div>
+                <div style="font-size: 0.75rem; color: #15803d;">En route & performing repair. Mark done when finished to trigger OTP verification.</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="window.app.markJobCompletedByPro('${req.id}')" style="background: #15803d; border-color: #15803d; font-size: 0.78rem;">
+                🛠️ Mark Service Completed (Pro)
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- CUSTOMER COMPLETION OTP VERIFICATION BOX -->
+          ${req.status === "Awaiting Customer OTP Verification" ? `
+            <div class="completion-box">
+              <div style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.86rem; color: #92400e;">
+                <span>🔐</span> Customer Service Completion Verification
+              </div>
+              <p style="font-size: 0.78rem; color: #78350f; margin: 4px 0 8px;">
+                ${targetProName} has marked this service job as completed. Please inspect the work and confirm completion using your security OTP:
+              </p>
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div>
+                  <span style="font-size: 0.72rem; color: #92400e; font-weight: 700; display: block;">YOUR COMPLETION OTP:</span>
+                  <span class="completion-otp-display">${req.completionOtp}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <input type="text" id="otp-input-${req.id}" class="form-input" placeholder="${req.completionOtp}" maxlength="4" style="width: 100px; text-align: center; font-size: 1.15rem; font-weight: 700; letter-spacing: 3px; padding: 6px;">
+                  <button class="btn btn-primary btn-sm" onclick="window.app.verifyCompletionOtp('${req.id}')" style="font-size: 0.78rem;">Verify &amp; Confirm</button>
+                  <button class="btn btn-secondary btn-sm" onclick="window.app.quickConfirmCompletion('${req.id}')" style="font-size: 0.75rem;" title="Auto-fill and confirm immediately">Auto-Confirm</button>
+                </div>
+              </div>
+              <div style="font-size: 0.72rem; color: #b45309; margin-top: 6px;">
+                🪙 <strong>Wallet Reward:</strong> 50 Utility Coins transferred to Pro Wallet &amp; 25 Coins to Customer Wallet on confirmation.
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- COMPLETED AND VERIFIED BOX WITH REBOOK THIS PRO -->
+          ${req.status === "Completed & Verified" ? `
+            <div class="completed-badge-box">
+              <div>
+                <div style="font-weight: 700; color: #065f46; font-size: 0.85rem; display: flex; align-items: center; gap: 5px;">
+                  <span>✅</span> Job Completed &amp; Verified
+                </div>
+                <div style="font-size: 0.76rem; color: #047857; margin-top: 2px;">
+                  🪙 <strong>50 Coins</strong> credited to ${targetProName} &middot; <strong>25 Coins</strong> credited to your wallet
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button class="btn-rebook" onclick="window.app.rebookPro('${targetProId}')" title="Rebook the same trusted professional">
+                  🔄 Rebook This Pro
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="window.app.openReviewsModal('${targetProId}')" style="font-size: 0.75rem;">
+                  ⭐ Review Pro
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${req.status !== "Cancelled" && !req.status.includes("Confirmed") && !req.status.includes("Completed") && !req.status.includes("Awaiting") ? `
             <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
               <button class="btn btn-secondary btn-sm" onclick="window.app.cancelRequest('${req.id}')" style="color: #e11d48; font-size: 0.75rem;">
                 Cancel Request
@@ -2069,6 +2284,97 @@ class UtilityApp {
         </div>
       `;
     }).join("");
+  }
+
+  markJobCompletedByPro(requestId) {
+    const req = this.requests.find(r => r.id === requestId);
+    if (!req) return;
+
+    if (!req.completionOtp) {
+      req.completionOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    }
+    req.status = "Awaiting Customer OTP Verification";
+    if (req.notifiedPros && req.notifiedPros.length > 0) {
+      req.notifiedPros[0].status = "Service Finished";
+      req.notifiedPros[0].statusMsg = "Finished repair work • Requested completion OTP from customer";
+    }
+    this.saveRequests(this.requests);
+    this.renderRequestsList();
+    this.showToast(`🛠️ Service marked complete! Customer Completion OTP: ${req.completionOtp}`, "info");
+  }
+
+  verifyCompletionOtp(requestId) {
+    const req = this.requests.find(r => r.id === requestId);
+    if (!req) return;
+
+    const input = document.getElementById(`otp-input-${req.id}`);
+    const entered = input ? input.value.trim() : "";
+
+    if (entered !== req.completionOtp) {
+      this.showToast(`Invalid OTP. Please enter the 4-digit code (${req.completionOtp}) displayed on your card.`, "error");
+      return;
+    }
+
+    this.finalizeJobCompletion(req);
+  }
+
+  quickConfirmCompletion(requestId) {
+    const req = this.requests.find(r => r.id === requestId);
+    if (!req) return;
+    this.finalizeJobCompletion(req);
+  }
+
+  finalizeJobCompletion(req) {
+    req.status = "Completed & Verified";
+    req.completedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    req.customerConfirmed = true;
+    req.proCompleted = true;
+
+    if (req.notifiedPros && req.notifiedPros.length > 0) {
+      req.notifiedPros[0].status = "Completed";
+      req.notifiedPros[0].statusMsg = "Work verified & accepted by customer";
+    }
+
+    // Determine target pro
+    const proId = req.assignedProId || req.targetProId || (req.notifiedPros[0] ? req.notifiedPros[0].id : null);
+    const proName = req.assignedProName || (req.notifiedPros[0] ? req.notifiedPros[0].name : "Professional");
+
+    // Credit 50 coins to service provider's wallet
+    if (proId) {
+      this.creditCoins(proId, 50, `Completed Order #${req.bookingId || req.id.slice(-6)} (${req.tradeLabel})`, proName, "pro");
+      
+      // Update jobs completed count for this pro in directory
+      const directoryPro = this.professionals.find(p => p.id === proId);
+      if (directoryPro) {
+        directoryPro.jobsCompleted = (directoryPro.jobsCompleted || 0) + 1;
+        this.saveProfessionals(this.professionals);
+      }
+    }
+
+    // Credit 25 coins cashback bonus to customer
+    const customerId = this.currentUser ? this.currentUser.id : "default-customer";
+    const customerName = this.currentUser ? this.currentUser.name : "Customer";
+    this.creditCoins(customerId, 25, `Cashback for Job #${req.bookingId || req.id.slice(-6)} (${proName})`, customerName, "customer");
+
+    this.saveRequests(this.requests);
+    this.renderRequestsList();
+    this.render(); // Re-render directory so pro's completed job count updates live!
+    this.updateWalletUI();
+
+    this.showToast(`🎉 Job #${req.bookingId || ''} Verified! 50 Coins credited to Pro Wallet & 25 Coins to Customer Wallet.`, "success");
+  }
+
+  rebookPro(proId) {
+    if (!proId) return;
+    const pro = this.professionals.find(p => p.id === proId);
+    if (!pro) {
+      this.showToast("Professional profile not found in directory.", "error");
+      return;
+    }
+
+    this.closeAllModals();
+    this.openDirectRequestModal(proId);
+    this.showToast(`Rebooking ${pro.name} - verified repeat request.`, "info");
   }
 
   cancelRequest(id) {
