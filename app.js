@@ -670,16 +670,46 @@ class UtilityApp {
 
   updateWalletUI() {
     const btnWallet = document.getElementById("btnWalletHeader");
-    const headerCoins = document.getElementById("headerWalletCoins");
     const dropdownCoins = document.getElementById("dropdownWalletCoins");
 
     if (this.currentUser) {
       const wallet = this.getWallet(this.currentUser.id, this.currentUser.name, this.currentUser.role);
       if (btnWallet) btnWallet.style.display = "inline-flex";
-      if (headerCoins) headerCoins.textContent = wallet.balance;
+      // Header button shows label "Credits" without directly exposing the amount
       if (dropdownCoins) dropdownCoins.textContent = `₹${wallet.balance} Credits`;
     } else {
       if (btnWallet) btnWallet.style.display = "none";
+    }
+  }
+
+  switchWalletPerksTab(role) {
+    const tabCust = document.getElementById("tabWalletCust");
+    const tabPro = document.getElementById("tabWalletPro");
+    const perksCust = document.getElementById("walletBenefitsCust");
+    const perksPro = document.getElementById("walletBenefitsPro");
+
+    if (role === "pro") {
+      if (tabCust) {
+        tabCust.classList.remove("btn-primary");
+        tabCust.classList.add("btn-secondary");
+      }
+      if (tabPro) {
+        tabPro.classList.remove("btn-secondary");
+        tabPro.classList.add("btn-primary");
+      }
+      if (perksCust) perksCust.style.display = "none";
+      if (perksPro) perksPro.style.display = "grid";
+    } else {
+      if (tabCust) {
+        tabCust.classList.remove("btn-secondary");
+        tabCust.classList.add("btn-primary");
+      }
+      if (tabPro) {
+        tabPro.classList.remove("btn-primary");
+        tabPro.classList.add("btn-secondary");
+      }
+      if (perksCust) perksCust.style.display = "grid";
+      if (perksPro) perksPro.style.display = "none";
     }
   }
 
@@ -699,6 +729,9 @@ class UtilityApp {
     if (balanceElem) balanceElem.textContent = `₹${wallet.balance} Credits`;
     if (ownerElem) ownerElem.textContent = `${this.currentUser.name} (${this.currentUser.role === 'pro' ? 'Service Provider' : 'Customer'})`;
     if (refCodeElem) refCodeElem.textContent = wallet.referralCode || "UTIL20";
+
+    // Switch perks tab to match user role
+    this.switchWalletPerksTab(this.currentUser.role === "pro" ? "pro" : "customer");
 
     if (listElem) {
       if (!wallet.transactions || wallet.transactions.length === 0) {
@@ -1217,6 +1250,14 @@ class UtilityApp {
       this.btnLogout.addEventListener("click", () => this.signOut());
     }
 
+    const btnToggleProDashboardDropdown = document.getElementById("btnToggleProDashboardDropdown");
+    if (btnToggleProDashboardDropdown) {
+      btnToggleProDashboardDropdown.addEventListener("click", () => {
+        if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
+        this.switchDashboardView(this.activeDashboardView === "pro" ? "customer" : "pro");
+      });
+    }
+
     // Customer flow events
     if (this.customerPhoneForm) {
       this.customerPhoneForm.addEventListener("submit", (e) => this.handleCustomerPhoneSubmit(e));
@@ -1498,6 +1539,7 @@ class UtilityApp {
 
     this.showToast(`🛡️ Aadhaar Verified! Welcome, ${fullName}. Your profile is now live on Utility!`, "success");
     this.stagedProData = null;
+    this.switchDashboardView("pro");
 
     // Resume pending action if any
     if (this.pendingAction) {
@@ -1511,6 +1553,26 @@ class UtilityApp {
         }
       }, 250);
     }
+  }
+
+  quickSignInAsDemoPro(proId = "p1") {
+    const pro = this.professionals.find(p => p.id === proId) || this.professionals[0];
+    const user = {
+      id: pro.id,
+      name: pro.name,
+      bizName: pro.bizName,
+      trade: pro.trade,
+      tradeLabel: pro.tradeLabel,
+      mobile: "9876543210",
+      role: "pro",
+      aadhaarVerified: true,
+      aadhaarMasked: "XXXX-XXXX-8921"
+    };
+    this.saveCurrentUser(user);
+    this.updateUserHeaderUI();
+    this.switchDashboardView("pro");
+    this.closeAllModals();
+    this.showToast(`Logged in as Service Professional: ${pro.name}! Professional Dashboard active.`, "success");
   }
 
   updateUserHeaderUI() {
@@ -1539,20 +1601,346 @@ class UtilityApp {
           this.userDropdownInfo.innerHTML = `<strong>${this.currentUser.name}</strong><br>+91 ${this.currentUser.mobile || ''}<br><span style="color: #2563eb;">Customer</span>`;
         }
       }
+
+      // Pro dashboard menu item
+      const toggleDropdownItem = document.getElementById("btnToggleProDashboardDropdown");
+      if (toggleDropdownItem) {
+        toggleDropdownItem.style.display = this.currentUser.role === "pro" ? "flex" : "none";
+      }
+
+      // If user is a pro, show Pro Console view by default
+      if (this.currentUser.role === "pro" && !this.activeDashboardView) {
+        this.switchDashboardView("pro");
+      }
     } else {
       if (this.btnAuthHeader) this.btnAuthHeader.style.display = "inline-flex";
       if (this.userProfileHeader) this.userProfileHeader.style.display = "none";
       if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
+      const toggleDropdownItem = document.getElementById("btnToggleProDashboardDropdown");
+      if (toggleDropdownItem) toggleDropdownItem.style.display = "none";
+      this.switchDashboardView("customer");
     }
     this.updateWalletUI();
   }
 
   signOut() {
     this.saveCurrentUser(null);
+    this.activeDashboardView = "customer";
+    this.switchDashboardView("customer");
     this.updateUserHeaderUI();
     this.updateWalletUI();
     if (this.userDropdownMenu) this.userDropdownMenu.style.display = "none";
     this.showToast("Signed out successfully.", "info");
+  }
+
+  switchDashboardView(viewMode) {
+    this.activeDashboardView = viewMode;
+    const hero = document.getElementById("heroSection");
+    const custView = document.getElementById("customerMarketplaceView");
+    const proView = document.getElementById("proDashboardSection");
+    const toggleLabel = document.getElementById("txtToggleDashboardLabel");
+
+    if (this.currentUser && this.currentUser.role === "pro") {
+      if (viewMode === "pro") {
+        if (hero) hero.style.display = "none";
+        if (custView) custView.style.display = "none";
+        if (proView) {
+          proView.style.display = "block";
+          proView.classList.add("active");
+        }
+        if (toggleLabel) toggleLabel.textContent = "Switch to Customer Marketplace";
+        this.renderProDashboard();
+      } else {
+        if (hero) hero.style.display = "block";
+        if (custView) custView.style.display = "block";
+        if (proView) {
+          proView.style.display = "none";
+          proView.classList.remove("active");
+        }
+        if (toggleLabel) toggleLabel.textContent = "Switch to Pro Console";
+        this.render();
+      }
+    } else {
+      if (hero) hero.style.display = "block";
+      if (custView) custView.style.display = "block";
+      if (proView) {
+        proView.style.display = "none";
+        proView.classList.remove("active");
+      }
+    }
+  }
+
+  getProProfileForCurrentPro() {
+    if (!this.currentUser || this.currentUser.role !== "pro") return null;
+    let pro = this.professionals.find(p => p.id === this.currentUser.id);
+    if (!pro) {
+      pro = this.professionals.find(p => p.trade === this.currentUser.trade) || this.professionals[0];
+    }
+    return pro;
+  }
+
+  renderProDashboard() {
+    const pro = this.getProProfileForCurrentPro();
+    if (!pro) return;
+
+    // 1. Fill Pro Banner
+    const avatar = document.getElementById("proConsoleAvatar");
+    const nameElem = document.getElementById("proConsoleName");
+    const tradeElem = document.getElementById("proConsoleTrade");
+    const ratingElem = document.getElementById("proConsoleRating");
+
+    const initials = (this.currentUser.name || pro.name).split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+    if (avatar) avatar.textContent = initials;
+    if (nameElem) nameElem.textContent = this.currentUser.bizName || this.currentUser.name || pro.name;
+    if (tradeElem) tradeElem.textContent = this.currentUser.tradeLabel || pro.tradeLabel;
+    if (ratingElem) ratingElem.textContent = `★ ${pro.rating.toFixed(1)} (${pro.reviews ? pro.reviews.length : pro.ratingCount} reviews)`;
+
+    // 2. Fill Reputation Stats
+    const repRating = document.getElementById("proRepRating");
+    const repJobs = document.getElementById("proRepJobs");
+    const repSpeed = document.getElementById("proRepSpeed");
+    const repReviewsCount = document.getElementById("proRepReviewsCount");
+
+    if (repRating) repRating.textContent = `★ ${pro.rating.toFixed(1)}`;
+    if (repJobs) repJobs.textContent = `${pro.jobsCompleted}+`;
+    if (repSpeed) repSpeed.textContent = `${pro.responseMinutes}m`;
+    if (repReviewsCount) repReviewsCount.textContent = `${pro.reviews ? pro.reviews.length : pro.ratingCount}`;
+
+    // 3. Render Reviews List in Pro Profile
+    const reviewsContainer = document.getElementById("proConsoleReviewsList");
+    if (reviewsContainer) {
+      if (!pro.reviews || pro.reviews.length === 0) {
+        reviewsContainer.innerHTML = `<p style="color: #64748b; font-size: 0.82rem; padding: 12px 0;">No reviews yet. Completed bookings will accumulate verified reviews here.</p>`;
+      } else {
+        reviewsContainer.innerHTML = pro.reviews.map(r => `
+          <div class="pro-review-item">
+            <div class="pro-review-author-row">
+              <div>
+                <strong style="font-size: 0.85rem; color: #0f172a;">${r.author}</strong>
+                <span style="font-size: 0.72rem; color: #16a34a; background: #ecfdf5; padding: 1px 6px; border-radius: 3px; font-weight: 600; margin-left: 4px;">Verified</span>
+              </div>
+              <span style="font-size: 0.72rem; color: #64748b;">${r.date}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; margin: 3px 0 5px;">
+              <span class="pro-review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+              <span style="font-size: 0.72rem; color: #64748b;">(${r.serviceType || (pro.tradeLabel + ' Service')})</span>
+            </div>
+            <p class="pro-review-text">${r.text}</p>
+          </div>
+        `).join("");
+      }
+    }
+
+    // 4. Render Live Broadcast Stream
+    this.renderProBroadcastStream(pro);
+  }
+
+  renderProBroadcastStream(pro) {
+    const container = document.getElementById("proBroadcastStreamList");
+    const badge = document.getElementById("proBroadcastCountBadge");
+    if (!container) return;
+
+    // Filter requests that are active
+    const activeBroadcasts = this.requests.filter(r => r.status !== "Cancelled");
+    if (badge) badge.textContent = `${activeBroadcasts.length} Active`;
+
+    if (activeBroadcasts.length === 0) {
+      container.innerHTML = `
+        <div class="pro-empty-stream">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="margin: 0 auto 10px;">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">No Active Broadcast Requests Right Now</h4>
+          <p style="font-size: 0.82rem; margin-bottom: 12px;">As soon as nearby customers in ${pro.tradeLabel} raise broadcast alerts, they will appear here with live dispatch alerts.</p>
+          <button class="btn btn-primary btn-sm" onclick="window.app.simulateNewIncomingBroadcast()">
+            ⚡ Simulate New Broadcast Alert (Demo)
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = activeBroadcasts.map(req => {
+      const isClaimedByMe = (req.assignedProId === (pro.id || this.currentUser.id));
+      const isCompleted = req.status === "Completed & Verified";
+      let cardClass = "pro-broadcast-card";
+      if (isClaimedByMe) cardClass += " claimed";
+      if (isCompleted) cardClass += " completed";
+
+      return `
+        <div class="${cardClass}">
+          <div class="pro-broadcast-header">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span class="booking-id-tag">#${req.bookingId || ('BK-' + req.id.slice(-6))}</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">
+                  ${req.type === 'broadcast' ? '⚡ Broadcast Dispatch' : 'Direct Request'}
+                </span>
+                <span style="font-size: 0.74rem; font-weight: 600; color: #64748b;">&bull; Requested at ${req.createdAt}</span>
+              </div>
+              <div class="pro-broadcast-title">${req.tradeLabel} Issue &bull; Slot: ${req.slot}</div>
+            </div>
+            <span class="request-status-pill status-${(req.status || '').toLowerCase().replace(/[^a-z]/g, '-')}">
+              ${req.status}
+            </span>
+          </div>
+
+          <div class="pro-broadcast-meta-row" style="margin-bottom: 8px;">
+            <span>📍 <strong>Location:</strong> ${req.address}</span>
+            <span>📞 <strong>Contact:</strong> +91 ${req.phone}</span>
+          </div>
+
+          <div class="pro-broadcast-desc">
+            <strong>Customer Description:</strong> ${req.description}
+          </div>
+
+          ${req.mediaAttachments && req.mediaAttachments.length > 0 ? `
+            <div style="margin-bottom: 10px;">
+              <span style="font-size: 0.75rem; font-weight: 700; color: #475569;">Attached Photos / Media (${req.mediaAttachments.length}):</span>
+              <div class="request-media-thumbs-row" style="margin-top: 4px;">
+                ${req.mediaAttachments.map(m => `
+                  <div class="request-media-thumb-box" onclick="window.app.openLightbox('${req.id}', '${m.id}')" title="Click to view full size">
+                    ${m.type === 'video' ? `<video src="${m.url}" muted></video><span class="media-badge-tag">VIDEO</span>` : `<img src="${m.url}" alt="${m.name}"><span class="media-badge-tag">IMG</span>`}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="pro-broadcast-pricing-row">
+            <div>
+              <span style="color: #64748b;">Booking Fee:</span> 
+              <strong style="color: #16a34a;">${req.creditsUsed > 0 ? '₹49 Credits Applied (Waived)' : '₹49 Paid Online by Customer'}</strong>
+            </div>
+            <div>
+              <span style="color: #64748b;">Estimated Labor/Service Due After Task:</span> 
+              <strong style="color: #4338ca;">${req.serviceRange || '₹199 – ₹449'}</strong>
+            </div>
+          </div>
+
+          <div class="pro-broadcast-actions">
+            <div>
+              ${req.status.includes("Awaiting") ? `
+                <span style="font-size: 0.78rem; font-weight: 700; color: #b45309;">
+                  🔐 Awaiting customer completion OTP verification.
+                </span>
+              ` : ''}
+              ${isCompleted ? `
+                <span style="font-size: 0.78rem; font-weight: 700; color: #16a34a;">
+                  ✅ Order verified &amp; completed! +₹50 Credits credited to your wallet.
+                </span>
+              ` : ''}
+            </div>
+            <div style="display: flex; gap: 8px;">
+              ${(!req.assignedProId || req.status === "Notified" || req.status === "Broadcast Dispatched") ? `
+                <button class="btn btn-primary btn-sm" onclick="window.app.acceptBroadcastByPro('${req.id}')" style="background: #16a34a; border-color: #16a34a;">
+                  ⚡ Accept &amp; Dispatch En Route
+                </button>
+              ` : ''}
+              ${(req.status === "Confirmed & En Route" || req.status === "Provider Responded" || req.status === "Accepted") ? `
+                <button class="btn btn-primary btn-sm" onclick="window.app.markJobCompletedByPro('${req.id}')" style="background: #15803d; border-color: #15803d;">
+                  🛠️ Mark Service Completed
+                </button>
+              ` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="window.app.openRequestsDrawer()">
+                View in Dispatch Drawer
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  acceptBroadcastByPro(reqId) {
+    const req = this.requests.find(r => r.id === reqId);
+    if (!req) return;
+    const pro = this.getProProfileForCurrentPro();
+    const proId = pro ? pro.id : (this.currentUser ? this.currentUser.id : "pro-default");
+    const proName = pro ? pro.name : (this.currentUser ? this.currentUser.name : "Professional");
+
+    req.assignedProId = proId;
+    req.assignedProName = proName;
+    req.status = "Confirmed & En Route";
+    req.notifiedPros.unshift({
+      id: proId,
+      name: proName,
+      status: "Accepted",
+      statusMsg: "Accepted broadcast! En route with tool kit.",
+      distanceKm: (pro && pro.distanceKm) ? pro.distanceKm : 0.8
+    });
+
+    this.saveRequests(this.requests);
+    this.renderRequestsList();
+    this.renderProDashboard();
+    this.showToast(`⚡ Broadcast #${req.bookingId || ''} Accepted! You are now en route.`, "success");
+  }
+
+  simulateNewIncomingBroadcast() {
+    const pro = this.getProProfileForCurrentPro();
+    const trade = pro ? pro.trade : "plumber";
+    const tradeLabel = pro ? pro.tradeLabel : "Plumber";
+    const bookingId = "BK-" + Math.floor(100000 + Math.random() * 900000);
+    const completionOtp = Math.floor(1000 + Math.random() * 9000).toString();
+
+    const sampleProblems = [
+      "Urgent emergency: Pipe burst under the kitchen sink, water flooding cabinets.",
+      "Need inspection for main drain blockage and tap mixer replacement.",
+      "Concealed flush tank stuck running continuously in master bathroom."
+    ];
+    const desc = sampleProblems[Math.floor(Math.random() * sampleProblems.length)];
+
+    const newReq = {
+      id: "req-bc-" + Date.now(),
+      bookingId: bookingId,
+      trade: trade,
+      tradeLabel: tradeLabel,
+      type: "broadcast",
+      description: desc,
+      address: "Flat 402, Greenfield Apts, Indiranagar 12th Main",
+      slot: "Immediate (Under 30 mins)",
+      phone: "9845012345",
+      bookingFeePaid: 49,
+      creditsUsed: 0,
+      serviceRange: "₹199 – ₹449",
+      createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      status: "Broadcast Dispatched",
+      mediaAttachments: [],
+      completionOtp: completionOtp,
+      notifiedPros: [
+        {
+          id: pro ? pro.id : "p1",
+          name: pro ? pro.name : "Vikram Hydro Fix",
+          status: "Notified",
+          statusMsg: "Alerted nearby technician on dispatch channel",
+          distanceKm: 0.7
+        }
+      ]
+    };
+
+    this.requests.unshift(newReq);
+    this.saveRequests(this.requests);
+    this.renderRequestsList();
+    this.updateRequestsBadge();
+    this.renderProDashboard();
+    this.showToast(`🚨 New Broadcast Alert! Customer raised urgent ${tradeLabel} request #${bookingId}`, "info");
+  }
+
+  toggleProOnlineStatus() {
+    this.proIsOnline = !(this.proIsOnline !== false);
+    const btn = document.getElementById("btnProStatusToggle");
+    const txt = document.getElementById("proStatusText");
+    if (btn && txt) {
+      if (this.proIsOnline) {
+        btn.className = "pro-status-toggle online";
+        txt.innerHTML = "Online &bull; Accepting Jobs";
+        this.showToast("🟢 Status updated: You are Online and visible for dispatch.", "success");
+      } else {
+        btn.className = "pro-status-toggle offline";
+        txt.innerHTML = "Offline &bull; Dispatch Paused";
+        this.showToast("⚪ Status updated: You are Offline. Dispatch alerts paused.", "info");
+      }
+    }
   }
 
   renderMediaPreviews(mediaArray, containerId) {
@@ -2469,6 +2857,7 @@ class UtilityApp {
     }
     this.saveRequests(this.requests);
     this.renderRequestsList();
+    if (this.activeDashboardView === "pro") this.renderProDashboard();
     this.showToast(`🛠️ Service marked complete! Customer Completion OTP: ${req.completionOtp}`, "info");
   }
 
@@ -2538,6 +2927,7 @@ class UtilityApp {
     this.saveRequests(this.requests);
     this.renderRequestsList();
     this.render(); // Re-render directory so pro's completed job count updates live!
+    if (this.activeDashboardView === "pro") this.renderProDashboard();
     this.updateWalletUI();
 
     this.showToast(`🎉 Job #${req.bookingId || ''} Verified! ₹50 Credits transferred to Pro & ₹10 Credits earned in your wallet.`, "success");
